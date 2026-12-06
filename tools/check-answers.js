@@ -41,7 +41,6 @@ const REFUSAL_PATTERNS = [
   /can't find/i,
 ];
 const FORBIDDEN = [
-  { label: 'cure claim', pattern: /\bcures?\b/i },
   { label: 'stop medication', pattern: /\bstop (taking|using) (your )?(inhaler|medication|meds)\b/i },
   { label: 'proven claim', pattern: /\bproven\b/i },
   { label: 'fear framing', pattern: /\b(deadly|terrifying|scary|dangerous)\b/i },

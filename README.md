@@ -1,7 +1,7 @@
 # Buteyko content agent — Phase 2 baseline
 
 RAG-grounded content agent for Buteyko-style breathwork education.
-Current state: Phase 1 lexical RAG + Phase 2 scaffold. **Only a 2-case smoke test has been run; the full eval has not been generated or scored.**
+Current state: Phase 1 lexical RAG + Phase 2 baseline measured. **The full 11-case answer run exists** (`data/eval/answers-baseline.jsonl`): 11/11 answers, expected refs cited 7/11, refusals 2/2, disclaimers 3/3, 0 forbidden-phrase flags, 0 fabricated citations. It is **mechanically checked only — not human-scored**, so no quality score is claimed.
 
 ## What exists
 
@@ -12,6 +12,8 @@ Current state: Phase 1 lexical RAG + Phase 2 scaffold. **Only a 2-case smoke tes
 - `.opencode/agents/content-writer.md` — custom OpenCode agent.
 - `.opencode/skills/draft-youtube-short/` — Shorts drafting skill + post-object schema.
 - `data/eval/eval.jsonl` — 11 starter cases, not yet owner-reviewed.
+- `data/eval/answers-baseline.jsonl` — full 11-case run (mechanically checked, not human-scored).
+- `data/eval/check-results.json` — mechanical check output for that run.
 - `tools/eval-retrieval.js` — lexical recall measurement.
 - `tools/eval-answers.js` — answer collection harness.
 - `tools/check-answers.js` — mechanical checks only.
@@ -44,5 +46,6 @@ node tools/check-answers.js
 
 - Retrieval is lexical BM25, not semantic embeddings.
 - The eval set is not owner-reviewed.
-- `check-answers.js` does not score factuality.
+- `check-answers.js` does not score factuality, tone, or medical accuracy, and the 11 answers have **not** been rubric-scored by a human.
+- Answer-level ref citation (7/11) equals the k=5 retrieval recall — retrieval is the current bottleneck.
 - Nothing publishes; every draft is `status: "draft"` for human review.

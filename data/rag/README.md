@@ -57,13 +57,13 @@ re-checks for these patterns and prints `PII check: OK`. Re-run it after any sou
 These sources contain strong health claims that must **not** be copied into Shorts without review:
 - `KOLB-CHV-1.2` p2–3: "mainstream medicine has consistently failed…", "no effective therapy".
 - `KOLB-CHV-1.2` p7: medication reductions (96% bronchodilators, 49% steroids), 71% symptom
-  score improvement — reported results from one trial, not proof of a cure; the same page states
+  score improvement — reported results from one trial; the same page states
   **no statistically significant improvement in lung function**.
 - `HV-CARDIO-2017` p1: "it may be helpful to review prescribed medications with the client's
   referring GP or specialist" — must not be turned into advice to stop medication.
 - `BBA-DESENS-2021` p1: attributes air hunger to "an increase in the level of carbon dioxide gas
   in our blood stream" and says the technique helps during "an asthma, anxiety or panic attack".
-  Keep it attributed and descriptive; no treatment or cure claim. Note the tension with
+  Keep it attributed and descriptive. Note the tension with
   `HV-CARDIO-2017`/`KOLB-CHV-1.2`, which frame **chronic overbreathing** as CO2 *loss*: different
   situations, not a resolved contradiction — never merge them into one claim.
 - `BBA-COUGH-2026` p1: "Coughing can cause micro-abrasion in your lungs and throat" and the Stop

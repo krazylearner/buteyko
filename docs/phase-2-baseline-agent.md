@@ -2,7 +2,9 @@
 
 **Goal:** Get good results **without touching weights** using your **paid OpenCode** models + a **custom agent** + **RAG on your data**, measured on your **eval set**. Manual drafting. This is the honest baseline you must beat before fine-tuning.
 
-> **Scaffold status (2026-12-04):** the fixed system prompt, `content-writer` agent, `draft-youtube-short` skill, lexical RAG context tool, and eval harness exist. A **2-case smoke test** (`fact-001`, `fact-002`) ran through the agent and validated the harness; **the full 11-case eval has not been generated or scored**, and no rubric score exists. Retrieval recall is still the BM25 measurement in `data/eval/README.md`; semantic retrieval remains `TODO`.
+> **Baseline run (2026-12-06):** the full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`, 11/11 answers, exit 0; `data/eval/check-results.json`). Mechanical: expected refs cited 7/11 (0.636), cases with all refs 4/7, refusals 2/2, disclaimers 3/3, forbidden-phrase flags 0. Hand checks: 0/11 answers cited a source outside their retrieved context; 9/9 quoted claims found in `chunks.jsonl`. **Still no rubric score** — the answers have not been human-scored against their rubrics, so no quality claim is made. The ref rate equals the k=5 retrieval recall, i.e. retrieval is the binding constraint, not the model. See `data/eval/README.md`.
+>
+> **Scaffold status (2026-12-04, superseded):** the fixed system prompt, `content-writer` agent, `draft-youtube-short` skill, lexical RAG context tool, and eval harness exist. A **2-case smoke test** (`fact-001`, `fact-002`) ran through the agent and validated the harness; the full 11-case eval had not been generated at that point. Retrieval recall was the BM25 measurement in `data/eval/README.md`; semantic retrieval remains `TODO`.
 >
 > **Drafting smoke test (2026-12-04):** the agent produced a valid `status: "draft"` post object with `source_refs`, captions, alt text, and the exact disclaimer. **One citation was misapplied:** it used page 4's "normal rate is 12" as a resting breathing rate, but that sentence is in a CPR context. This is not a scored result; it shows why human/rubric review is required and is a candidate eval case.
 
@@ -54,12 +56,12 @@ Built so far (2026-12-04):
 | RAG retrieval | `tools/rag-context.js` (BM25) | Done, lexical only |
 | Manual drafting command | `opencode run --agent content-writer "..."` | Works (smoke-tested) |
 | Platform templates | — | Only YouTube Shorts so far |
-| `eval/results-baseline.*` | — | **Missing**; only a 2-case smoke test exists |
+| `eval/results-baseline.*` | — | **Partial**: `answers-baseline.jsonl` + `check-results.json` exist (mechanical only); no rubric score file |
 
 ## Acceptance criteria
 
-- Baseline measured on eval set; you can state scores. → **Not met.** No baseline score; only retrieval recall + a 2-case smoke test.
-- Citations correct; no fabrication in spot checks; schema valid. → **Partial.** Schema and disclaimer passed the drafting smoke test; one citation was misapplied (see top note).
+- Baseline measured on eval set; you can state scores. → **Partly met.** A full 11-case answer run exists and is mechanically scored (refs 7/11, refusals 2/2, disclaimers 3/3, flags 0), but **no human rubric score exists** — do not claim a quality baseline.
+- Citations correct; no fabrication in spot checks; schema valid. → **Improved.** 0/11 answers cited a ref outside their context and 9/9 quoted claims were found in the corpus (2026-12-06 run); schema + disclaimer + alt text passed on `format-011`. Citation *correctness inside* an answer is still not rubric-scored. An earlier drafting smoke test (2026-12-04) misapplied one citation (page 4 "normal rate is 12" used as a resting rate — that sentence is in a CPR context).
 - Retrieval returns right chunks. → **Measured, lexical only:** 0.636 micro recall @ k=5 after the corpus grew to 23 chunks (0.818 with the original 17 chunks, 2026-12-01).
 - You can produce a decent draft for at least one platform with manual approval. → **Structurally yes** (valid draft object); content quality not yet reviewed.
 
