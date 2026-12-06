@@ -1,0 +1,16 @@
+{
+  "name": "buteyko-content-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase 2 baseline: OpenCode content agent + lexical RAG for Buteyko-style Shorts.",
+  "scripts": {
+    "retrieve": "node tools/retrieve.js",
+    "rag-context": "node tools/rag-context.js",
+    "eval:retrieval": "node tools/eval-retrieval.js",
+    "eval:answers": "node tools/eval-answers.js",
+    "check:answers": "node tools/check-answers.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

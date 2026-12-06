@@ -1,0 +1,296 @@
+source_id: HV-CARDIO-2017
+title: Hyperventilation and Cardiovascular Health — The Buteyko Clinic breathing retraining programme
+author: Virginia Cattell (per PDF metadata)
+source_ref: data/raw/Hyperventilation-cardiovascular-healthv170812 (1).pdf
+
+[[PAGE 1]]
+[address removed]  
+[phone removed] 
+[email removed]  
+www.buteykobreathing.nz 
+Page 1 of 7 
+ 
+HYPERVENTILATION AND CARDIOVASCULAR HEALTH 
+The Buteyko Clinic breathing retraining programme 
+The Buteyko Clinic offers a health education programme based on the Buteyko Institute Method. 1 
+Clients attend a minimum of five 60 to 90-minute breathing training sessions where they learn 
+breathing awareness and are taught the appropriate breathing exercises for their condition. 
+The programme starts with an initial assessment and breathing exercises are tailored to the 
+individual to assist them establish a more normal breathing pattern.  Dysfunctional breathing 
+patterns include mouth breathing, upper chest breathing, absence or restriction of diaphragm 
+breathing, hyperventilation (chronic over-breathing), erratic or irregular breathing, and poor 
+posture. 
+The programme is designed to assist people to improve the way they breathe.  It consists of a series 
+of lectures and practical training sessions including breathing exercises.  Clients are taught specific 
+breathing exercises that need to be practised daily for a minimum of six weeks.  The breathing 
+exercises have two purposes: 
+1. To help relieve symptoms associated with breathing-related disorders including but not 
+limited to: asthma, bronchitis, COPD, chronic cough, hay fever, sinusitis, nasal congestion, 
+sleep apnoea, snoring, primary hypertension and anxiety/panic attacks. 
+2. To normalise each aspect of the breathing pattern (rate, rhythm, volume, mechanics, use of 
+the nose), for all situations (awake, asleep, at rest and, during eating, speech and exercise). 2 
+The specific goal of breathing retraining is to achieve physiologically normal breathing.  As a client’s 
+breathing improves, and in order to achieve this goal, it may be helpful to review prescribed 
+medications with the client’s referring GP or specialist.  The following sets out these suggestions 
+including the rationale and supporting evidence. 
+Hyperventilation, hypocapnia and cardiovascular health 
+Breathing in excess of normal metabolic requirements causes a loss of carbon dioxide (CO2) from the 
+blood, leading to hypocapnia.  Hypocapnia alters oxygenation of the heart and cardiac rhythm.3   
+Reduced arterial CO2 affects cardiac functioning in three ways.  Firstly, it reduces blood flow to the 
+heart. 4 5 6 Secondly, the bond between red blood cells and oxygen is strengthened, leading to 
+reduced delivery of oxygen to the heart muscle (Bohr Effect).5  Thirdly, there is increased oxygen 
+demand on the heart attributable to myocardial contractibility 7 and blood vessel constriction. 8 9
+
+[[PAGE 2]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 2 of 7 
+An experimental study on 9 human subjects showed that voluntary over-breathing that reduced 
+arterial partial pressure of CO2 from normal levels of 40 mmHg to 20 mmHg, increased coronary 
+blood vessel resistance by 17% and decreased coronary blood flow by 30.3%. 10   
+Rutherford et al. (2005) noted that, “During voluntary hyperventilation in un-anaesthetised humans, 
+hypocapnia causes coronary vasoconstriction and decreased oxygen supply and availability to the 
+heart.  This can induce local epicardial coronary artery spasm in susceptible patients.” 11 
+ In a 1990 study of 100 patients and 25 control subjects it was noted that, “Hyperventilation causes 
+hypocapnia and respiratory alkalosis and thereby predisposes to coronary vasoconstriction and 
+cardiac arrhythmia”. 12  
+Hashimoto et al. (1990) presented the effects of CO2 on oxygenation of the heart during 
+haemorrhagic shock under conditions of normocapnia (normal CO2), hypocapnia (low CO2) and 
+hypercapnia (high CO2).  Hypocapnia was found to decrease blood flow and oxygenation of the 
+heart, whereas hypercapnia increased it. 13   
+Similar results were found by Tateyama et al. (1995) who investigated the effects of increased 
+arterial CO2 (PaCO2 not equal to 60 mmHg) on heart tissue oxygen tension and metabolism in 
+anaesthetised dogs.  The authors found that hypercapnia increases blood flow and oxygenation of 
+the heart. 14 
+Myocardial infarction (heart attack) 
+Myocardial infarction, otherwise known as a heart attack, occurs when blood flow that brings 
+oxygen to the heart is severely reduced or cut off altogether.  The stoppage of blood resulting in 
+oxygen starvation and damage to part of the heart muscle is a heart attack.  
+Heart attacks often occur during or following physical exercise or emotional stress.  Both increase 
+breathing volume, and when breathing volume is greater than metabolic needs, carbon dioxide is 
+removed from the lungs and, hence, the blood, resulting in reduced blood flow and oxygenation of 
+the heart.  
+In a paper entitled “Hyperventilation and Myocardial Infarction,” Chelmowski et al. (1988) wrote, “In 
+addition to causing peripheral and cerebral vasoconstriction, hyperventilation has also been shown 
+to cause diminished coronary blood flow.  Oxygen delivery to the myocardium and other tissues is 
+further decreased in alkalosis because of increased haemoglobin oxygen affinity according to the 
+Bohr effect”.  15 
+In the ensuing sections, we investigate whether patients with chronic heart disease breathe more 
+heavily than normal, whether hyperventilation during resuscitation can adversely affect outcomes, 
+and whether breathing exercises aimed at correcting breathing volume may reduce the risk of 
+further cardiac problems.
+
+[[PAGE 3]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 3 of 7 
+Do patients with chronic cardiac failure hyperventilate? 
+In a study of 20 patients at the Royal Victoria Hospital, Belfast with moderate to severe chronic 
+cardiac failure, ventilation was noted at 15.3 to 18.5 litres per minute. In addition, researchers 
+observed that patients with chronic cardiac failure have higher breathing volume per minute during 
+rest and physical exercise compared with normal subjects. (Normal breathing volume at rest is 4 to 6 
+litres per minute.)  Higher breathing volume was observed to contribute to breathlessness during 
+exercise, with a reduction to a minute volume level corresponding to an improvement in the degree 
+of breathlessness. 16     
+A study of 30 patients with stable chronic heart failure at the National Heart Hospital London, Buller 
+et al. (1990) found increased ventilatory response (heavier breathing than normal) to exercise and 
+that the size of this abnormality was related to the severity of chronic heart failure.   Furthermore, 
+there was a close linear correlation between breathing volume and the rate of CO2 production during 
+exercise, which in turn was closely related to the severity of chronic heart failure.  In other words, 
+the heavier the breathing volume relative to exercise, the greater the severity of chronic heart 
+failure. 17 
+This finding is supported by a number of researchers who found an excessive ventilatory response to 
+exercise as characterised by an increase in the slope of the relationship between ventilation and CO2 
+production.  18 19 20   
+In a paper entitled “The Development of Hyperventilation in Patients With Chronic Heart Failure and 
+Cheyne-Stokes Respiration,” which was published in the journal Chest, 132 patients were studied to 
+analyse the relationship between daytime respiratory and cardiac function in patients with 
+compensated chronic heart failure with and without periodic breathing or Cheyne-Stokes 
+respiration. 21 
+The authors observed that patients with breathing problems had increased breathing volume per 
+minute and reduced arterial CO2.  Furthermore, “patients with problem breathing or Cheyne-Stokes 
+respiration have greater impaired cardiac function”.  They concluded, “Patients with daytime 
+breathing disorders have chronic hypocapnia.” 21   
+These studies clarify the relationship between over-breathing and resultant cardiac problems in 
+susceptible individuals.  
+Hyperventilation during cardiopulmonary resuscitation (CPR) 
+While numerous studies show that hyperventilation causes reduced blood flow and oxygenation of 
+the heart, other studies show that hyperventilation during cardiopulmonary resuscitation is 
+detrimental to survival.
+
+[[PAGE 4]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 4 of 7 
+In a study of 12 patients, the minute volume was found to be 13 litres.  The researchers noted that 
+“hyperventilation was common, and that the persistently high airway pressures are likely to have a 
+detrimental effect on blood flow during CPR.”  22  
+In another study by the Department of Emergency Medicine, Medical College of Wisconsin, USA 
+published in the journal Critical Care Medicine, researchers tested the hypothesis that excessive 
+breathing during CPR causes a significant decrease in coronary perfusion pressure and an increased 
+likelihood of death. 
+In 13 adults receiving CPR, the average ventilation rate was 30 breaths per minute (the normal rate 
+is 12).  None of the 13 adults survived.  A study was conducted to investigate the number of breaths 
+per minute and survival rate during cardiac arrest in pigs.  Three groups of seven pigs were treated 
+with 12 breaths per minute, 30 breaths per minute and 30 breaths per minute plus addition of 
+supplemental CO2.  Survival rates in the groups were as follows: six out of seven pigs treated with 12 
+breaths per minute, one out of seven treated with 30 breaths per minute and one out of seven pigs 
+treated with 30 breaths per minute plus CO2 . 
+The authors commented “despite seemingly adequate training, professional rescuers consistently 
+hyperventilated patients during out-of-hospital CPR,” and that “additional education of CPR 
+providers is urgently needed to reduce these newly identified and deadly consequences of 
+hyperventilation during CPR.”  23   
+Hyperventilation as a test for diagnosis of coronary artery spasm 
+The hyperventilation provocation test involves patients breathing excessively for a certain period to 
+lower CO2 tension to produce symptoms.  A weight of evidence exists to support the role of 
+hyperventilation as a diagnostic tool for cardiac disease.  24  25  26    
+Researchers from the Division of Cardiology, Kumamoto University School of Medicine, Japan 
+investigated the hyperventilation test as a clinical tool to induce coronary artery spasm (narrowing 
+of blood vessels to the heart).  The study involved 206 patients with coronary spasm and 183 
+patients without angina at rest (non-spasm).  Each patient performed hyperventilation for six 
+minutes.  Of the spasm group, 127 showed positive responses to the test, including 
+electrocardiographic changes attributable to reduced blood flow.  No one in the non-spasm group 
+showed any ischemia (restriction of blood flow).  When clinical characteristics were compared; high 
+disease activity, severe arrhythmias and multi-vessel spasm were significantly higher in the 
+hyperventilation test positive patients than in the negative patients (69% vs. 20%).  The authors 
+concluded that “hyperventilation is a highly specific test for the diagnosis of coronary artery spasm, 
+and that hyperventilation test-positive patients are likely to have life-threatening arrhythmias during 
+attacks and multi-vessel spasm.” 26
+
+[[PAGE 5]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 5 of 7 
+Breathing exercises for cardiac rehabilitation 
+Breathing exercises aimed at normalising breathing volume provide therapeutic benefits to 
+recovering cardiac patients.  
+ A 2004 study examined 55 men two months following a heart attack.  Assessment of acid base 
+balance and capillary blood gases were performed at rest and repeated after ten days and six 
+months.  Exercises to correct breathing were taught over five days, with monthly meetings for six 
+months.  
+Twenty patients were randomly selected for breathing correction while 10 patients made up the 
+control group.  Following the practice of breathing exercises, ventilation per minute significantly 
+decreased from 18.5 to 9.8 litres. (Note that normal breathing volume per minute is 4 to 6 litres.) 
+CO2 increased from 33.2 mmHg to 44.2 mmHg (normal CO2 is 40 mmHg.)  
+Based on improvements to minute volume and respiratory function, the authors recommended that 
+breathing retraining could be an additional rehabilitation measure after heart attacks. 27   
+A 1992 study enlisted 41 subjects to practise breathing exercises for reversing chronic 
+hyperventilation.  16 of the subjects were diagnosed with mitral valve prolapse.  Results 
+demonstrated the effectiveness of breathing retraining on modifying respiratory physiology and 
+reducing functional cardiac symptoms in subjects with signs associated with hyperventilation 
+syndrome.  Results demonstrated significantly higher end-tidal CO2 levels and lower respiratory rates 
+when compared with pre-treatment levels measured three years earlier.  The authors concluded, 
+“Breathing retraining has lasting effects on respiratory physiology and is highly correlated with a 
+reduction in reported functional cardiac symptoms.” 28    
+A call to action 
+Research and clinical evidence indicate that over-breathing is a significant factor in cardiovascular 
+disorders.  There is a clear relationship between over-breathing and cardiac arrest and heart attack. 
+Cardiac symptoms are commonly triggered in clinical settings with voluntary hyperventilation tests.  
+Detrimental outcomes involving CPR with hyperventilation have been identified.  Higher breathing 
+volumes are recognised among some cardiac patients and the positive effect from breathing 
+exercises designed to reduce minute volume post heart attack are well documented.  
+In fifteen years of clinical practice I have found that a need exists to improve awareness of 
+physiologically normal breathing in the management of respiratory, cardiovascular, sleep and 
+anxiety/stress-related disorders.  Awareness of what constitutes physiological normal breathing also 
+has important implications for elite athletes and for all sports.  
+Adapted and updated from an original article by Patrick McKeown, Buteyko Ireland.  
+Glenn White 
+Buteyko Breathing Clinics 
+Updated 12th August 2017
+
+[[PAGE 6]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 6 of 7 
+References 
+                                        
+1 https://www.buteykobreathing.nz/What-is-Buteyko.html  
+ 
+2 Adapted from: Graham, T. Relief from Snoring and Sleep Apnoea. Penguin Aus., 2012,  
+  Chapter 10, p 80 
+3 Gravenstein J. S., Michael B. Jaffe, Nikolaus Gravenstein. P254 Capnography. 
+   Cambridge University Press; 2 edition (May 1, 2011) 
+4 Kazmaier, S. Weyland, A. Buhre, W. et al. 1998 Effects of respiratory alkalosis and acidosis  
+  on myocardial blood flow and metabolism in patients with coronary artery disease.  
+  Anesthesiology  89:831-7. 
+ 
+5 Neill, W.A. Hattenhauer, M. 1975 Impairment of myocardial O2 supply due to hyperventilation. 
+  Circulation. Nov; 52 (5):854-8. 
+ 
+6 Foex, P. Ryder, W.A. 1979 Effect of CO2 on the systemic and coronary circulations and on coronary  
+  sinus blood gas tensions. Bulletin Européen de Physiopathologie Respirtoire. Jul-Aug; 15(4):625-38. 
+ 
+7 Boix, J.H. et al. 1994; Modifications of tissular oxygenation and systemic hemodynamics after the  
+  correction of hypocapnia induced by mechanical ventilation. Revista Espanola de Fisiologia. 50:19- 
+  26. 
+8 Richardson, D.W.  Kontos, H.A. Raper, A.J. and Patterson, J.L. Jr.1972.  Systemic circulatory  
+   responses to hypocapnia in man. Am J Physiol ;223:130812 
+9 Okazaki K, Hashimoto K, Okutsu Y, Okumura F 1991 Effect of arterial carbon dioxide tension on  
+   regional myocardial tissue oxygen tension in the dog. Masui. Nov; 40(11):1620-4.  
+ 
+10 Rowe GG, Castillo CA, and Crumpton CW. 1962. Effects of hyperventilation on systemic and  
+   coronary hemodynamics.  American Heart Journal, January 1962 Vol 63: 67–77. 
+ 
+11 Rutherford, J.J. Clutton-Brock1, T.H. Parkes, M.J. 2005 Hypocapnia reduces the T wave of the  
+    electrocardiogram in normal human subjects.  Am J Physiol Regul Integr Comp Physiol July  
+    289:R148-R155; 
+ 
+12 King, J.C. Rosen, S.D. and Nixon, P.G. 1990 Failure of perception of hypocapnia: physiological and  
+    clinical implications. Journal Royal Society Medicine. Dec;83(12): 765–767 
+ 
+13 Hashimoto K, Okazaki K, Okutsu Y. 1990 Apr; 39 (4):437-41. The effect of hypocapnia and  
+    hypercapnia on myocardial oxygen tension in hemorrhaged dogs. Masui 
+ 
+14 Tateyama T, Asada M, Suzuki H, Hashimoto K, Nose H, Okazaki K, Okutsu Y. (1995)  
+    Effects of arterial carbon dioxide (PaCO2 not equal to 60 mmHg) on regional myocardial  
+    tissue oxygen tension and metabolism. Masui. Jul; 44(7):932-6. [Article in Japanese]
+
+[[PAGE 7]]
+[email removed]  
+www.buteykobreathing.nz 
+Page 7 of 7 
+                                                                                                                           
+15 Chelmowski, M.K, Keelan, M.H Jr. 1988 Hyperventilation and myocardial infarction.  
+    Chest. May; 93(5): 1095-6. 
+ 
+16 Elborn, J.S. Riley, M. Stanford, C.F and Nicholls, D.P. 1990. The effects of flosequinan on  
+   submaximal exercise in patients with chronic cardiac failure. British Journal Clinical Pharmacology.  
+    May; 29(5): p.519-524. 
+ 
+17 Buller, N.P. Poole-Wilson, P.A. 1990; Mechanism of the increased ventilatory response to exercise  
+    in patients with chronic heart failure. Heart. 63; p.281-283. 
+ 
+18 Clark, A.L. Chua, T.P. and Coats, A.J.  1995 Anatomical dead space, ventilatory pattern, and   
+    exercise capacity in chronic heart failure. British Heart Journal. Oct; 74(4): 377-380. 
+ 
+19 Banning, AP. et al. 1995; Perfusion/ventilation mismatch during exercise in chronic heart failure:  
+    an investigation of circulatory determinants. British Heart Journal 74: p.27-33. 
+ 
+20 Clark, A.L. Volterrani, M. Swan, J.W. and Coats, A.J.S. 1997; The increased ventilatory response to  
+    exercise in chronic heart failure: relation to pulmonary pathology. Heart 77: p.138-146. 
+ 
+21 Fanfulla, F. M. et al. 1998; The development of hyperventilation in patients with chronic heart  
+    failure and Cheyne-Stokes respiration. Chest 114; p. 1083-1090. 
+ 
+22 O'Neill J.F. Deakin, C.D. 2007 Apr; 73(1):82-5. Epub 2007 Feb 7.  Do we hyperventilate cardiac  
+    arrest patients? Resuscitation. 
+ 
+23 Aufderheide, T.P. Lurie, K.G. 2004 Death by hyperventilation: a common and life-threatening  
+    problem during cardiopulmonary resuscitation. Critical Care Medicine. Sep; 32(9 Suppl):S345-51. 
+ 
+24 Magarian, G.J. Mazur, D.J 1991. The hyperventilation challenge test. Another means of identifying  
+    coronary vasospasm in patients with angina-like chest pain. Chest. Jan;99(1):199-204 
+ 
+25 Mang, G. Schuiki, E.  Amann, F.W. 1995 [Hyperventilation test: a non-invasive screening test for  
+    coronary vasospasm]. Schweiz Med Wochenschr Apr 22; 125(16):777-85. [Article in German] 
+ 
+26 Nakao, K.et al 1997; Hyperventilation as a specific test for diagnosis of coronary artery spasm.  
+    American Journal Cardiology Sep 1;80(5):545-9 
+ 
+27 Vasiliauskas D, Jasiukeviciene L. 2004. Impact of a correct breathing stereotype on pulmonary  
+    minute ventilation, blood gases and acid-base balance in post-myocardial infarction patients.  
+    Eur J Cardiovasc Prev Rehabil.Jun: 11(3): 223-7. 
+ 
+28 Deguire, S. Gervirtz, R. Kawahara, Y. And Maguire, W. 1992 Hyperventilation syndrome and the  
+    assessment of treatment for functional cardiac symptoms. American Journal of Cardiology.   
+    Sep 1; 70(6):673-7.

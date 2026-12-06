@@ -1,0 +1,32 @@
+# Glossary
+
+- **AI agent** — A model + system prompt + tools + memory + permissions + (optional) RAG + evals. Not itself "trained" in the weight sense; configured and evaluated. In OpenCode, a custom agent is a Markdown/JSONC profile.
+- **Small LLM** — A compact open-weight instruct model (e.g., ~1–14B params) you can run/fine-tune locally. Smaller = cheaper/faster but weaker; verify current options on Hugging Face.
+- **Training** — Umbrella term. Here it means **fine-tuning** (adjusting weights) OR **grounding** (RAG/prompt). Distinguish which you mean.
+- **Fine-tuning** — Continue training a base model on your examples. Changes weights. Best for style/format/domain; not a facts database.
+- **LoRA / QLoRA** — Parameter-efficient fine-tuning: train small adapter weights; QLoRA adds 4-bit quantization to cut VRAM. Low-cost; exportable as GGUF.
+- **From-scratch training** — Building a new base model. Not recommended for this project.
+- **RAG (retrieval-augmented generation)** — Retrieve relevant chunks from your data at query time and put them in the prompt. Keeps facts current + private; reduces (not eliminates) hallucination.
+- **Embedding** — Vector representation of text for semantic search. Local or via an embeddings API (OpenCode Console exposes OpenAI-compatible embeddings).
+- **Vector DB** — Stores embeddings for similarity search (Chroma, Qdrant, LanceDB, pgvector, SQLite, etc.).
+- **Chunking** — Splitting documents into retrievable pieces (with overlap); keep source citations.
+- **Eval set / evals** — Small held-out cases you check by hand to measure factuality/tone/format/hallucination; baseline vs. fine-tuned vs. RAG comparison.
+- **Hallucination** — Model states something false/unsupported. Mitigate with RAG + citations + human review + evals; can't eliminate.
+- **System prompt** — Instructions defining behavior; in OpenCode a custom agent's body replaces base prompt (project instructions/skills still added).
+- **Skill (OpenCode)** — Reusable instructions + bundled files at `.opencode/skills/<id>/SKILL.md`, loaded on demand.
+- **MCP (Model Context Protocol)** — Standard for connecting external tools/servers; OpenCode `mcp.servers`. Could expose a social-scheduler server.
+- **Custom provider (OpenCode)** — Point OpenCode at any provider/endpoint; `@opencode/ai/providers/openai-compatible`, `settings.baseURL`, `models`, env key. Used to connect a fine-tuned local model.
+- **Ollama / vLLM / LM Studio / llama.cpp** — Local model servers; OpenCode auto-discovers Ollama/LM Studio/vLLM; Ollama serves GGUF.
+- **GGUF** — Quantized model file format for Ollama/llama.cpp; Unsloth can export fine-tuned GGUF.
+- **Console inference (OpenCode)** — OpenAI/Anthropic/Gemini-compatible API at `https://opencode.ai/inference`, key auth, embeddings, Go/BYOK; verify current access.
+- **OpenCode Go** — Optional subscription for coding models; separate from other paid plans; verify.
+- **OpenCode automation** — Scheduled jobs (at/every/cron/event) running a prompt or code unattended in this harness.
+- **Post object** — Structured draft record (`platform`, `body`, `media`, `alt_text`, `hashtags`, `cta`, `source_refs`, `ai_disclosure`, `scheduled_at`, `status`, `approved_by`, `post_id`, `metrics`).
+- **Approval queue** — Human review step before publishing.
+- **Idempotency** — Retry-safe publishing; don't double-post; store keys + returned `post_id`.
+- **Adapter** — Per-platform module translating a post object to platform API calls (create media → publish → record).
+- **Scheduler** — Product/OSS that queues and publishes at times (Buffer/Hootsuite/Later; n8n; open-source such as Postiz — verify).
+- **AI disclosure** — Labeling AI-generated content / synthetic media per platform + law.
+- **Copyright / licensing** — Rights to training data + outputs; base-model license (commercial, fine-tune, derivative); platform content-rights rules.
+- **PII** — Personal data; scrub from training corpus; don't publish without rights.
+- **Cutoff** — Model knowledge has a training cutoff; verify current facts/docs; check OpenCode/platform docs.

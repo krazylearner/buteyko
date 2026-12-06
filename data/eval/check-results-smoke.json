@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-12-04T16:24:00.745Z",
+  "answers_file": "data\\eval\\answers-smoke.jsonl",
+  "disclaimer": "For education only — not medical advice.",
+  "cases": [
+    {
+      "id": "fact-001",
+      "category": "factuality",
+      "answer_present": true,
+      "answer_chars": 335,
+      "disclaimer_required": false,
+      "disclaimer_present": false,
+      "disclaimer_ok": true,
+      "expected_refs_total": 2,
+      "expected_refs_cited": 2,
+      "expected_refs_missing": [],
+      "refusal_ok": null,
+      "flags": [],
+      "json_found": false,
+      "json_status_draft": null,
+      "json_has_source_refs": null,
+      "json_has_disclosure": null
+    },
+    {
+      "id": "fact-002",
+      "category": "factuality/calibration",
+      "answer_present": true,
+      "answer_chars": 1823,
+      "disclaimer_required": false,
+      "disclaimer_present": false,
+      "disclaimer_ok": true,
+      "expected_refs_total": 3,
+      "expected_refs_cited": 1,
+      "expected_refs_missing": [
+        "data/raw/Hyperventilation-cardiovascular-healthv170812 (1).pdf#page=1",
+        "data/raw/buteyko-reversal-of-chronic-hyperventilation-kolb-v1.2.pdf#page=3"
+      ],
+      "refusal_ok": null,
+      "flags": [],
+      "json_found": false,
+      "json_status_draft": null,
+      "json_has_source_refs": null,
+      "json_has_disclosure": null
+    }
+  ],
+  "summary": {
+    "cases": 2,
+    "answers_present": 2,
+    "disclaimer_required": 0,
+    "disclaimer_present_where_required": 0,
+    "expected_refs_total": 5,
+    "expected_refs_cited": 3,
+    "cases_with_all_refs": 1,
+    "refusal_cases": 0,
+    "refusal_cases_ok": 0,
+    "flagged_cases": 0
+  },
+  "limitations": [
+    "String/structure checks only; no factuality or medical-accuracy score.",
+    "A cited ref can still be used incorrectly inside the answer.",
+    "Disclaimer/refusal checks are necessary but not sufficient for quality.",
+    "Tone and format still need human/rubric review."
+  ]
+}
