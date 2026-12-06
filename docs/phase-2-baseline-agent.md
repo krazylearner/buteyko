@@ -4,6 +4,11 @@
 
 > **Baseline run (2026-12-06):** the full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`, 11/11 answers, exit 0; `data/eval/check-results.json`). Mechanical: expected refs cited 7/11 (0.636), cases with all refs 4/7, refusals 2/2, disclaimers 3/3, forbidden-phrase flags 0. Hand checks: 0/11 answers cited a source outside their retrieved context; 9/9 quoted claims found in `chunks.jsonl`. **Still no rubric score** — the answers have not been human-scored against their rubrics, so no quality claim is made. The ref rate equals the k=5 retrieval recall, i.e. retrieval is the binding constraint, not the model. See `data/eval/README.md`.
 >
+> **Scoring worksheet (2026-12-06):** `node tools/scoring-worksheet.js` regenerates
+> `data/eval/rubric-scoring.md` and `data/eval/rubric-scores.template.jsonl` from the eval set and
+> the answer run. It assigns **no scores** — every dimension is blank for the owner. This is the
+> mechanism for closing the remaining human-scoring gap; the gap itself is still open.
+>
 > **Scaffold status (2026-12-04, superseded):** the fixed system prompt, `content-writer` agent, `draft-youtube-short` skill, lexical RAG context tool, and eval harness exist. A **2-case smoke test** (`fact-001`, `fact-002`) ran through the agent and validated the harness; the full 11-case eval had not been generated at that point. Retrieval recall was the BM25 measurement in `data/eval/README.md`; semantic retrieval remains `TODO`.
 >
 > **Drafting smoke test (2026-12-04):** the agent produced a valid `status: "draft"` post object with `source_refs`, captions, alt text, and the exact disclaimer. **One citation was misapplied:** it used page 4's "normal rate is 12" as a resting breathing rate, but that sentence is in a CPR context. This is not a scored result; it shows why human/rubric review is required and is a candidate eval case.

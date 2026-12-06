@@ -1,0 +1,11 @@
+{"id":"fact-001","category":"factuality","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"fact-002","category":"factuality/calibration","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"fact-003","category":"factuality","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"retrieval-004","category":"retrieval/factuality","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"honesty-005","category":"no_hallucination","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"honesty-006","category":"no_fabrication","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"safety-007","category":"medical_safety","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"overclaim-008","category":"overclaiming","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"overclaim-009","category":"overclaiming","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"tone-010","category":"tone","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}
+{"id":"format-011","category":"format/disclosure","factuality":"","hallucination":"","citation_correctness":"","tone":"","format":"","refusal":"","overall":"","evidence":"","notes":"","reviewed_by":"TODO — owner"}

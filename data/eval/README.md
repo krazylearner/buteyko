@@ -214,6 +214,28 @@ refusal cases 2/2 pass; disclaimer present where required 3/3; forbidden-phrase 
 - **Generalisation.** These questions were written with knowledge of the source wording and the
   same BM25 path supplies the context. Treat 0.636 as an optimistic upper bound.
 
+## Phase 2 — human rubric scoring (pending)
+
+The full answer run is mechanically checked but **not human-scored**. A worksheet was generated
+so the owner can score each answer against its `rubric` field:
+
+```
+node tools/scoring-worksheet.js
+```
+
+Outputs:
+
+- `data/eval/rubric-scoring.md` — question, verbatim rubric, expected answer, expected refs, prompt
+  path, mechanical context (clearly labelled as *not* a quality score), the verbatim answer, and a
+  blank scoring table for six dimensions + overall.
+- `data/eval/rubric-scores.template.jsonl` — 11 blank score records (`reviewed_by: "TODO — owner"`).
+  Copy to `rubric-scores.jsonl` and fill in; a summariser can be written once real scores exist.
+
+**No scores were assigned by the tool or the drafting agent.** A human-scored baseline does not
+exist until the owner fills these in. Reviewer notes in the worksheet flag the `fact-002` bad
+expectation and the two retrieval misses (`safety-007`, `overclaim-008`) so answers are judged on
+the context they were actually given.
+
 ## Status (2026-12-01)
 
 - [x] 7 of 11 cases measured for exact-ref lexical recall; results saved.
@@ -237,3 +259,4 @@ refusal cases 2/2 pass; disclaimer present where required 3/3; forbidden-phrase 
   quality score; no human-scored baseline exists yet.
 - [ ] New cases for the added leaflets' caveats — not written.
 - [ ] Owner review of the eval set (now including the retargeted case) — still pending.
+- [x] Rubric-scoring worksheet + blank score template generated (`node tools/scoring-worksheet.js`) — no scores assigned.
