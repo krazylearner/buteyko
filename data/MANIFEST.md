@@ -43,7 +43,7 @@ Record **every source** here before using it for RAG, fine-tuning, or style exam
 - [x] Rights settled by owner (2026-12-01): all rights are the owner's; no license document needed.
 - [x] Cleaned text + chunked RAG knowledge base with citations (`data/clean/`, `data/rag/chunks.jsonl`, 17 chunks).
 - [x] Contact PII scrubbed and re-verified (clinic address/phone/email; Kolb address/mobile/email).
-- [x] Starter eval set drafted: `data/eval/eval.jsonl`, 11 cases, **not yet owner-reviewed** (answer quality not measured; lexical retrieval recall measured below). A full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`) and is mechanically checked — refs 7/11, refusals 2/2, disclaimers 3/3, 0 flags, 0 fabricated citations — but is **not human rubric-scored**.
+- [x] Starter eval set drafted: `data/eval/eval.jsonl`, 11 cases, **not yet owner-reviewed** (answer quality not measured; lexical retrieval recall measured below). A full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`) and is mechanically checked — refs 7/11, refusals 2/2, disclaimers 3/3, 0 flags, 0 fabricated citations — and is **human rubric-scored** (`data/eval/rubric-scores.jsonl`: 11/11 owner scores, overall 10 pass / 1 partial / 0 fail).
 - [x] Lexical BM25 baseline retriever working; **semantic embeddings still TODO** (no verified API key).
 - [x] Lexical retrieval recall measured against eval set (7/11 cases measurable; 0.455 / 0.727 /
   0.818 at k=1 / k=3 / k=5) — `data/eval/retrieval-baseline.json`, `data/eval/README.md`.

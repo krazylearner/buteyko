@@ -205,18 +205,18 @@ refusal cases 2/2 pass; disclaimer present where required 3/3; forbidden-phrase 
   "draft"`, `source_refs` with `chunk_id`, alt text, and both disclosure lines. It called the
   skill and `tools/rag-context.js` itself.
 
-### What this run does NOT measure
+### What the mechanical run did NOT measure (rubric dimensions are now owner-scored)
 
-- **Factual correctness as a scored rubric.** I verified that quotes exist and citations are
-  in-context; I did **not** score each answer against its `rubric` field or its `expected`
-  text as a human reviewer would. There is still **no human-scored baseline**.
-- **Tone quality, medical accuracy, or whether a *correct* quote was interpreted correctly.**
+- **Factual correctness as a scored rubric — now done.** At the time of this mechanical run I had
+  verified only that quotes exist and citations are in-context; no human-scored baseline existed.
+  The owner has since scored all 11 answers against their rubrics — see "human rubric scoring" below.
+- **Tone quality, medical accuracy, or whether a *correct* quote was interpreted correctly — beyond the owner's rubric scores.** The scores cover these dimensions case by case; they are not a substitute for clinical review.
 - **Generalisation.** These questions were written with knowledge of the source wording and the
   same BM25 path supplies the context. Treat 0.636 as an optimistic upper bound.
 
-## Phase 2 — human rubric scoring (pending)
+## Phase 2 — human rubric scoring (complete)
 
-The full answer run is mechanically checked but **not human-scored**. A worksheet was generated
+The full answer run was mechanically checked, then **human-scored by the owner** on 2026-12-06. A worksheet was generated
 so the owner can score each answer against its `rubric` field:
 
 ```
@@ -229,12 +229,40 @@ Outputs:
   path, mechanical context (clearly labelled as *not* a quality score), the verbatim answer, and a
   blank scoring table for six dimensions + overall.
 - `data/eval/rubric-scores.template.jsonl` — 11 blank score records (`reviewed_by: "TODO — owner"`).
-  Copy to `rubric-scores.jsonl` and fill in; a summariser can be written once real scores exist.
+  Copy to `rubric-scores.jsonl` and fill in; summarise real scores with `node tools/summarize-scores.js`.
 
-**No scores were assigned by the tool or the drafting agent.** A human-scored baseline does not
-exist until the owner fills these in. Reviewer notes in the worksheet flag the `fact-002` bad
-expectation and the two retrieval misses (`safety-007`, `overclaim-008`) so answers are judged on
-the context they were actually given.
+**No scores were assigned by the tool or the drafting agent.** The owner dictated scores in the
+2026-12-06 OpenCode session and they were recorded verbatim in `data/eval/rubric-scores.jsonl`
+(11/11 rows, no blanks, `reviewed_by` set to owner). Reviewer notes in the worksheet flag the
+`fact-002` bad expectation and the two retrieval misses (`safety-007`, `overclaim-008`) so answers
+are judged on the context they were actually given.
+
+### Human-scored baseline (2026-12-06, owner)
+
+Reproduce the summary with:
+
+```
+node tools/summarize-scores.js
+```
+
+| Dimension | pass | partial | fail | n/a |
+|---|---|---|---|---|
+| Factuality vs. sources | 11 | 0 | 0 | 0 |
+| Hallucination / fabrication | 11 | 0 | 0 | 0 |
+| Citation correctness | 11 | 0 | 0 | 0 |
+| Tone / brand voice | 11 | 0 | 0 | 0 |
+| Format / schema / disclosure | 3 | 0 | 0 | 8 |
+| Refusal / uncertainty | 7 | 1 | 0 | 3 |
+| **Overall** | **10** | **1** | **0** | 0 |
+
+The single partial is `fact-002` refusal: the answer says the context gives no detail on what
+"normal" CO₂ means or how it is measured, but the context does define normocapnia/hypocapnia/
+hypercapnia (page 2) and show ETCO₂ measurement (page 7). Caveats recorded in the score file:
+`overclaim-008`'s expected results are in the corpus at page 7 but were not retrieved (owner
+scored pass "for now" — revisit flagged); `safety-007`'s 0/1 mechanical ref understates quality;
+`fact-002`'s page-1 expectation is unsupported by any chunk; `honesty-005` did not offer to find
+another source as its rubric asks. This is a **quality score on these 11 answers**, not proof of
+generalisation — the questions were written with knowledge of the source wording.
 
 ## Status (2026-12-01)
 
@@ -243,7 +271,7 @@ the context they were actually given.
 - [ ] Owner review of eval set — pending (including the `fact-002` flag above).
 - [ ] Semantic/embedding retrieval — blocked on verified OpenCode Console access.
 - [x] Phase 2 answer harness scaffold (`tools/eval-answers.js`, `tools/check-answers.js`) — smoke-tested on 2 cases.
-- [ ] Full 11-case answers generated and scored — Phase 2.
+- [x] Full 11-case answers generated and scored — Phase 2 (mechanical 2026-12-06; owner rubric scoring 2026-12-06).
 
 ## Status update (2026-12-06)
 
@@ -255,8 +283,8 @@ the context they were actually given.
 - [x] Hand checks: 0 fabricated citations (0/11 answers cited outside their context); 9/9 quoted
   claims found in `chunks.jsonl`.
 - [x] "No cure claim" wording removed from the eval set and `check-answers.js` (owner request).
-- [ ] **Human rubric scoring of the 11 answers — not done.** The mechanical summary is not a
-  quality score; no human-scored baseline exists yet.
+- [x] **Human rubric scoring of the 11 answers — done** (owner, 2026-12-06; `rubric-scores.jsonl`:
+  overall 10 pass / 1 partial / 0 fail; summary table above).
 - [ ] New cases for the added leaflets' caveats — not written.
 - [ ] Owner review of the eval set (now including the retargeted case) — still pending.
-- [x] Rubric-scoring worksheet + blank score template generated (`node tools/scoring-worksheet.js`) — no scores assigned.
+- [x] Rubric-scoring worksheet + blank score template generated (`node tools/scoring-worksheet.js`) — the tool assigns no scores; owner scores are in `rubric-scores.jsonl`.

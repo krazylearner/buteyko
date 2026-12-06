@@ -1,7 +1,7 @@
 # Buteyko content agent — Phase 2 baseline
 
 RAG-grounded content agent for Buteyko-style breathwork education.
-Current state: Phase 1 lexical RAG + Phase 2 baseline measured. **The full 11-case answer run exists** (`data/eval/answers-baseline.jsonl`): 11/11 answers, expected refs cited 7/11, refusals 2/2, disclaimers 3/3, 0 forbidden-phrase flags, 0 fabricated citations. It is **mechanically checked only — not human-scored**, so no quality score is claimed.
+Current state: Phase 1 lexical RAG + Phase 2 baseline measured. **The full 11-case answer run exists** (`data/eval/answers-baseline.jsonl`): 11/11 answers, expected refs cited 7/11, refusals 2/2, disclaimers 3/3, 0 forbidden-phrase flags, 0 fabricated citations. It is **mechanically checked and human-scored** (`data/eval/rubric-scores.jsonl`: 11/11 owner scores, overall 10 pass / 1 partial / 0 fail).
 
 ## What exists
 
@@ -12,7 +12,7 @@ Current state: Phase 1 lexical RAG + Phase 2 baseline measured. **The full 11-ca
 - `.opencode/agents/content-writer.md` — custom OpenCode agent.
 - `.opencode/skills/draft-youtube-short/` — Shorts drafting skill + post-object schema.
 - `data/eval/eval.jsonl` — 11 starter cases, not yet owner-reviewed.
-- `data/eval/answers-baseline.jsonl` — full 11-case run (mechanically checked, not human-scored).
+- `data/eval/answers-baseline.jsonl` — full 11-case run (mechanically checked and human-scored; overall 10 pass / 1 partial).
 - `data/eval/check-results.json` — mechanical check output for that run.
 - `tools/eval-retrieval.js` — lexical recall measurement.
 - `tools/eval-answers.js` — answer collection harness.

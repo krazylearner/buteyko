@@ -2,12 +2,13 @@
 
 **Goal:** Get good results **without touching weights** using your **paid OpenCode** models + a **custom agent** + **RAG on your data**, measured on your **eval set**. Manual drafting. This is the honest baseline you must beat before fine-tuning.
 
-> **Baseline run (2026-12-06):** the full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`, 11/11 answers, exit 0; `data/eval/check-results.json`). Mechanical: expected refs cited 7/11 (0.636), cases with all refs 4/7, refusals 2/2, disclaimers 3/3, forbidden-phrase flags 0. Hand checks: 0/11 answers cited a source outside their retrieved context; 9/9 quoted claims found in `chunks.jsonl`. **Still no rubric score** — the answers have not been human-scored against their rubrics, so no quality claim is made. The ref rate equals the k=5 retrieval recall, i.e. retrieval is the binding constraint, not the model. See `data/eval/README.md`.
+> **Baseline run (2026-12-06):** the full 11-case answer run now exists (`data/eval/answers-baseline.jsonl`, 11/11 answers, exit 0; `data/eval/check-results.json`). Mechanical: expected refs cited 7/11 (0.636), cases with all refs 4/7, refusals 2/2, disclaimers 3/3, forbidden-phrase flags 0. Hand checks: 0/11 answers cited a source outside their retrieved context; 9/9 quoted claims found in `chunks.jsonl`. **Human rubric scoring now exists** (`data/eval/rubric-scores.jsonl`, owner-scored 2026-12-06): overall 10 pass / 1 partial / 0 fail; factuality, hallucination, citation correctness and tone are 11/11 pass; the single partial is `fact-002` refusal. The ref rate equals the k=5 retrieval recall, i.e. retrieval remains the binding constraint, not the model. See `data/eval/README.md`.
 >
 > **Scoring worksheet (2026-12-06):** `node tools/scoring-worksheet.js` regenerates
 > `data/eval/rubric-scoring.md` and `data/eval/rubric-scores.template.jsonl` from the eval set and
-> the answer run. It assigns **no scores** — every dimension is blank for the owner. This is the
-> mechanism for closing the remaining human-scoring gap; the gap itself is still open.
+> the answer run. It assigns **no scores** — every dimension is blank for the owner. The gap is now
+> closed: the owner dictated scores in the 2026-12-06 session and they are recorded verbatim in
+> `data/eval/rubric-scores.jsonl` (11/11 rows, no blanks; `node tools/summarize-scores.js`).
 >
 > **Scaffold status (2026-12-04, superseded):** the fixed system prompt, `content-writer` agent, `draft-youtube-short` skill, lexical RAG context tool, and eval harness exist. A **2-case smoke test** (`fact-001`, `fact-002`) ran through the agent and validated the harness; the full 11-case eval had not been generated at that point. Retrieval recall was the BM25 measurement in `data/eval/README.md`; semantic retrieval remains `TODO`.
 >
@@ -65,7 +66,7 @@ Built so far (2026-12-04):
 
 ## Acceptance criteria
 
-- Baseline measured on eval set; you can state scores. → **Partly met.** A full 11-case answer run exists and is mechanically scored (refs 7/11, refusals 2/2, disclaimers 3/3, flags 0), but **no human rubric score exists** — do not claim a quality baseline.
+- Baseline measured on eval set; you can state scores. → **Met.** A full 11-case answer run exists and is mechanically scored (refs 7/11, refusals 2/2, disclaimers 3/3, flags 0) **and human-scored** (`rubric-scores.jsonl`): overall 10 pass / 1 partial / 0 fail. Retrieval is still the binding constraint on ref coverage.
 - Citations correct; no fabrication in spot checks; schema valid. → **Improved.** 0/11 answers cited a ref outside their context and 9/9 quoted claims were found in the corpus (2026-12-06 run); schema + disclaimer + alt text passed on `format-011`. Citation *correctness inside* an answer is still not rubric-scored. An earlier drafting smoke test (2026-12-04) misapplied one citation (page 4 "normal rate is 12" used as a resting rate — that sentence is in a CPR context).
 - Retrieval returns right chunks. → **Measured, lexical only:** 0.636 micro recall @ k=5 after the corpus grew to 23 chunks (0.818 with the original 17 chunks, 2026-12-01).
 - You can produce a decent draft for at least one platform with manual approval. → **Structurally yes** (valid draft object); content quality not yet reviewed.
