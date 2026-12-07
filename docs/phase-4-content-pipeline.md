@@ -99,15 +99,49 @@ Quality + safety come from structure: consistent templates, source citations, co
 | Ingest | `tools/pipeline.js ingest` | Validates one agent JSON draft, stores it as `draft`, records the check |
 | Review queue | `tools/pipeline.js list/show/submit/approve/send-back` | CLI only; every change needs `--by` and is audited |
 | Scheduling record | `tools/pipeline.js schedule/unschedule` | Stores `scheduled_at`; **no worker fires it** |
-| Tests | `tools/test-pipeline.js` | 20 in-memory checks; never touches `posts.db` |
+| Tests | `tools/test-pipeline.js` | 31 in-memory checks; never touches `posts.db` |
 | Platform templates | — | Still YouTube Shorts only |
-| Media generation | — | Not started |
+| Media generation | — | **Decided 2026-12-07: paid AI media.** Blocked on a Console credential; nothing generated yet. See below |
+| Hero draft | `data/briefs/2026-12-07-air-hunger-short.draft.json` | Ingested as `short-20261207-air-hunger`; passes checks with one expected warning (`duration_unknown`) |
 | Publishing | — | **Not implemented**; Phase 5 reads `status='approved'` |
 
 Honest limits: compliance is structural, not a quality or medical score; media **file** limits
 (size, codec, resolution) cannot be checked until a real video exists; the store is local SQLite
 (no concurrency/backup story yet); `node:sqlite` is experimental on Node 22. Platform numbers come
 from a dated config and should be re-verified before publishing. See `data/store/README.md`.
+
+## Media generation decision (2026-12-07)
+
+**Owner decision: use paid AI models for media; do not build the local assembly pipeline.**
+
+What was tried first, and what it returned:
+
+| Attempt | Model | Result |
+|---|---|---|
+| Still frame | `opencode/grok-imagine-image-2.0` | **Failed** — `Invalid credential` |
+| 5 s clip, 480p, 9:16 | `opencode/grok-imagine-video-1.5` | **Failed** — `Missing API key` |
+
+Cause, from `opencode auth list`: only **OpenCode Go** is connected. Go covers chat, decision
+and embedding models; **image and video models are Console pay-as-you-go** and need a Console
+account with credit. This is the same open item as "OpenCode plan verification" in `AGENTS.md`.
+
+Image prices read from the Console docs (2026-12-07): Grok Imagine Image 2.0 **$0.04/image**;
+Nano Banana 2.1 **~$0.034 / $0.050 / $0.113** per 1K / 2K / 4K; GPT Image 2.5 Sunburst
+**$1.00/image**. **Video pricing is not published on the Console docs page**, so the per-clip
+cost is unknown until it is checked in the console; do not quote a number for it.
+
+Config facts that matter before spending:
+
+- Image models are **not** selectable in `/models`. `generate_image` is experimental and needs
+  `experimental.image_generate.model` in `opencode.json`; `opencode/<model-id>` does not select them.
+- No video-generation config key is verified in the docs; confirm against the live tool rather
+  than guessing one.
+
+Local assembly was prototyped before the decision and then dropped by the owner: Node-generated
+PPM frames → ffmpeg produced a 4.000 s, 24 fps, 360×640 H.264 file (22 KB) on 2026-12-07.
+ffmpeg 9.0.2 and ffprobe are installed (freetype, libass, x264, flite), and Windows SAPI has
+David and Zira. **Nothing from that prototype was committed to the repo**, and no
+`tools/media.js` exists. Recorded here so the option is not re-proposed as new.
 
 ## Acceptance criteria
 
@@ -131,4 +165,9 @@ from a dated config and should be re-verified before publishing. See `data/store
 
 ## Next
 
-Phase 5 — Distribution ([`phase-5-distribution.md`](phase-5-distribution.md)).
+**Immediate:** connect an OpenCode **Console** account with credit (not Go), then set
+`experimental.image_generate.model`, generate one Lite test clip, and preflight it with
+`ffprobe`. The hero draft is already ingested: `short-20261207-air-hunger`.
+
+Phase 5 — Distribution ([`phase-5-distribution.md`](phase-5-distribution.md)) — needs a real
+video file plus the YouTube account/API verification.

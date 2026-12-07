@@ -83,8 +83,10 @@ the case still needs owner review.
 - **Lexical ceiling:** BM25 matches overlapping words, not meaning. Paraphrased user questions
   will score worse than these eval questions, which were written with knowledge of the source
   wording. Treat these numbers as an **optimistic upper bound**.
-- **No embeddings** were used (no verified OpenCode Console access/key). Semantic retrieval is
-  still a `TODO`; do not claim it.
+- **No embeddings** were used. Semantic retrieval is still a `TODO`; do not claim it. Earlier this
+  was blocked on "no verified Console access"; as of 2026-12-07 the docs list embedding models
+  (`text-embedding-3-small`, `Qwen3 Embedding 8B`) as callable **with a Go key at list price**.
+  That path has **not** been tested from this repo, so nothing here uses embeddings yet.
 - **No generation was evaluated.** The honesty/safety/tone/format cases need a model answer to
   be scored against their rubrics — that is Phase 2 work.
 
@@ -269,7 +271,8 @@ generalisation — the questions were written with knowledge of the source wordi
 - [x] 7 of 11 cases measured for exact-ref lexical recall; results saved.
 - [x] CLI retriever refactored to share one `search()` implementation (smoke-tested).
 - [ ] Owner review of eval set — pending (including the `fact-002` flag above).
-- [ ] Semantic/embedding retrieval — blocked on verified OpenCode Console access.
+- [ ] Semantic/embedding retrieval — **not implemented**; Console access is no longer the stated
+  blocker (Go lists embedding models at list price, verified 2026-12-07), but the path is untested here.
 - [x] Phase 2 answer harness scaffold (`tools/eval-answers.js`, `tools/check-answers.js`) — smoke-tested on 2 cases.
 - [x] Full 11-case answers generated and scored — Phase 2 (mechanical 2026-12-06; owner rubric scoring 2026-12-06).
 

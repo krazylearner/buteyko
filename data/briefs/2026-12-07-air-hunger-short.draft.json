@@ -1,0 +1,38 @@
+{
+  "id": "short-20261207-air-hunger",
+  "idempotency_key": "youtube:air-hunger:2026-12-07:v1",
+  "platform": "youtube",
+  "account_id": null,
+  "title": "Air hunger isn't a lack of oxygen — here's what it usually is",
+  "description": "That sudden urge to grab a big breath is easy to mistake for a lack of oxygen. A short, calm look at what the feeling usually comes from — and one gentle breath-hold you can try.\n\nSource: Buteyko Breathing Association, \"Desensitize the Feeling of Breathlessness with Buteyko Breath-Holding Techniques\" (data/raw/1-Resp-Care-Breath-Hold-BBA-v2.pdf, page 1).\n\nMade with AI assistance and reviewed by a human. For education only — not medical advice.\n\n#breathwork #buteyko #breathing",
+  "body": "That sudden urge to grab a big breath usually isn't a lack of oxygen.\n\nThe Buteyko Breathing Association leaflet on breath-holding puts it plainly: lack of oxygen on its own produces little breathlessness until it becomes extreme. Much of the feeling of air hunger actually comes from a rise in carbon dioxide in the blood.\n\nStress and anxiety can increase that feeling too, which is part of why calming the breath matters in this approach.\n\nOne gentle thing you can try. Sit comfortably upright. Breathe in and out through your nose, normally. Hold your nose gently, and time how long until the first sign of discomfort. Let go, and breathe in through your nose. If you had to open your mouth, that round was too long.\n\nFirst control pauses are often no more than ten seconds. That's a starting point, not a score.\n\nFor education only — not medical advice.",
+  "thread_parts": [],
+  "media": [
+    {
+      "type": "video",
+      "url_or_path": null,
+      "duration_seconds": null,
+      "aspect_ratio": "9:16",
+      "alt_text": "Vertical video: a soft teal circle slowly expands and contracts against a dark muted background while short white text lines appear at the top and bottom.",
+      "caption": "That sudden urge to grab a big breath usually isn't a lack of oxygen. The leaflet puts it plainly: lack of oxygen on its own produces little breathlessness until it becomes extreme. Much of the feeling of air hunger comes from a rise in carbon dioxide in the blood. Stress and anxiety can increase that feeling too. One gentle thing you can try: sit upright, breathe in and out normally through your nose, hold your nose gently, and time until the first sign of discomfort. First control pauses are often no more than ten seconds. That's a starting point, not a score. For education only — not medical advice."
+    }
+  ],
+  "hashtags": ["#breathwork", "#buteyko", "#breathing"],
+  "cta": "Try one gentle round, and save this for later.",
+  "link": null,
+  "source_refs": [
+    {
+      "title": "Desensitize the Feeling of Breathlessness with Buteyko Breath-Holding Techniques",
+      "url_or_path": "data/raw/1-Resp-Care-Breath-Hold-BBA-v2.pdf#page=1",
+      "chunk_id": "BBA-DESENS-2021-p1-c1"
+    }
+  ],
+  "ai_disclosure": true,
+  "disclosure_text": "Made with AI assistance and reviewed by a human. For education only — not medical advice.",
+  "scheduled_at": null,
+  "status": "draft",
+  "approved_by": null,
+  "post_id": null,
+  "published_url": null,
+  "metrics": {}
+}
