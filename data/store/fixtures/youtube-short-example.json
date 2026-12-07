@@ -1,0 +1,52 @@
+{
+  "id": "short-20261206-reduced-breathing",
+  "idempotency_key": "youtube:reduced-breathing:2026-12-06:v1",
+  "platform": "youtube",
+  "account_id": null,
+  "title": "Not more breath — a little less",
+  "description": "Reduced breathing: less breath, not more.\n\nIn Buteyko therapy the aim is a deliberate, gentle reduction over time, restoring carbon dioxide toward a normal level.\n\n#breathwork #buteyko #reducedbreathing\n\nFor education only — not medical advice.",
+  "body": "Not more breath — a little less.\n\nK.P. Buteyko described the essence of his method as decreasing the depth of breathing, and the best way as relaxing the muscles that drive breathing.\n\nAs you breathe more gently, you may notice air hunger. That feeling isn't simply running out of oxygen; much of it comes from a rise in carbon dioxide in the bloodstream.\n\nStaying relaxed and in control while that feeling comes and goes can soften your emotional response to breathlessness over time.\n\nIn Buteyko therapy, the aim is a deliberate, gentle reduction over time to restore carbon dioxide toward a normal level.\n\nKeep it gentle. If breathlessness or other symptoms get worse, contact your doctor.\n\nTry one quiet breath with me. Save this for later.\n\nFor education only — not medical advice.",
+  "thread_parts": [],
+  "media": [
+    {
+      "type": "video",
+      "url_or_path": null,
+      "duration_seconds": 42,
+      "aspect_ratio": "9:16",
+      "alt_text": "A calm animated scene of a person sitting upright with eyes closed, one hand resting on their belly, while a soft green circle beside them slowly expands and contracts.",
+      "caption": "Not more breath — a little less.\n\nK.P. Buteyko described the essence of his method as decreasing the depth of breathing, and the best way as relaxing the muscles that drive breathing.\n\nAs you breathe more gently, you may notice air hunger. That feeling isn't simply running out of oxygen; much of it comes from a rise in carbon dioxide in the bloodstream.\n\nStaying relaxed and in control while that feeling comes and goes can soften your emotional response to breathlessness over time.\n\nIn Buteyko therapy, the aim is a deliberate, gentle reduction over time to restore carbon dioxide toward a normal level.\n\nKeep it gentle. If breathlessness or other symptoms get worse, contact your doctor.\n\nTry one quiet breath with me. Save this for later.\n\nFor education only — not medical advice."
+    }
+  ],
+  "hashtags": [
+    "#breathwork",
+    "#buteyko",
+    "#reducedbreathing"
+  ],
+  "cta": "Try one quiet breath with me. Save this for later.",
+  "link": null,
+  "source_refs": [
+    {
+      "title": "Buteyko For the Reversal of Chronic Hyperventilation (rev. 1.2)",
+      "url_or_path": "data/raw/buteyko-reversal-of-chronic-hyperventilation-kolb-v1.2.pdf#page=2",
+      "chunk_id": "KOLB-CHV-1.2-p2-c3"
+    },
+    {
+      "title": "Desensitize the Feeling of Breathlessness with Buteyko Breath-Holding Techniques",
+      "url_or_path": "data/raw/1-Resp-Care-Breath-Hold-BBA-v2.pdf#page=1",
+      "chunk_id": "BBA-DESENS-2021-p1-c1"
+    },
+    {
+      "title": "Desensitize the Feeling of Breathlessness with Buteyko Breath-Holding Techniques",
+      "url_or_path": "data/raw/1-Resp-Care-Breath-Hold-BBA-v2.pdf#page=1",
+      "chunk_id": "BBA-DESENS-2021-p1-c2"
+    }
+  ],
+  "ai_disclosure": true,
+  "disclosure_text": "Made with AI assistance and reviewed by a human. For education only — not medical advice.",
+  "scheduled_at": null,
+  "status": "draft",
+  "approved_by": null,
+  "post_id": null,
+  "published_url": null,
+  "metrics": {}
+}

@@ -19,6 +19,12 @@ coverage/
 *.p12
 *.pfx
 
+# Local Phase 4 post store — drafts live in SQLite, regenerate/rebuild as needed
+data/store/*.db
+data/store/*.db-journal
+data/store/*.db-wal
+data/store/*.db-shm
+
 # OS / editor
 .DS_Store
 Thumbs.db

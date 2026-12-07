@@ -32,6 +32,22 @@
 | **Discord** | **Webhooks** / Bot | server | server rules; webhook URLs are secrets |
 | **Slack** | Web API / webhooks | workspace | admin scope; channel rules |
 
+## YouTube limits (verified 2026-12-07)
+
+Recorded with source URLs in [`data/platforms/youtube.json`](../data/platforms/youtube.json); the
+checker enforces them and warns when the file is older than 180 days.
+
+| Item | Verified limit | Source |
+|---|---|---|
+| Title | 100 characters, no `<` or `>` | `support.google.com/youtube/answer/57404`, Data API `videos` |
+| Description | 5,000 characters, no `<` or `>` | same |
+| Hashtags | 60; above that **all** hashtags are ignored. Only the first 3 appear by the title | `support.google.com/youtube/answer/6390658` |
+| Shorts | up to 180 s, square or vertical (uploads on/after 2024-10-15) | `support.google.com/youtube/answer/15424877` |
+
+Not covered here: account/app-approval status, OAuth scopes, quota limits, and media-file rules
+(size, codec, resolution) — all still to verify before Phase 5. Hashtag policy is **platform max
+only** (owner, 2026-12-07): no brand-side cap.
+
 ## Publishing mechanics
 
 - **Media first** (binary or **public URL**); Instagram/Threads **two-step create container → publish**; carousels; **alt text**; captions; video **processing wait**; thumbnails; synthetic-media labeling.

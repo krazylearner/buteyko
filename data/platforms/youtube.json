@@ -1,0 +1,46 @@
+{
+  "platform": "youtube",
+  "verified_at": "2026-12-07",
+  "sources": [
+    {
+      "what": "Title 100 characters; description 5,000 characters",
+      "url": "https://support.google.com/youtube/answer/57404",
+      "checked": "2026-12-07"
+    },
+    {
+      "what": "Title/description may not contain '<' or '>'",
+      "url": "https://developers.google.com/youtube/v3/docs/videos",
+      "checked": "2026-12-07"
+    },
+    {
+      "what": "More than 60 hashtags: every hashtag is ignored; up to 3 show by the title",
+      "url": "https://support.google.com/youtube/answer/6390658",
+      "checked": "2026-12-07"
+    },
+    {
+      "what": "Shorts up to 3 minutes (180 s); square or vertical; applies to uploads on/after 2024-10-15",
+      "url": "https://support.google.com/youtube/answer/15424877",
+      "checked": "2026-12-07"
+    }
+  ],
+  "limits": {
+    "title_chars_max": 100,
+    "description_chars_max": 5000,
+    "hashtags_max": 60,
+    "shorts_duration_seconds_max": 180,
+    "disallowed_characters": ["<", ">"]
+  },
+  "hashtag_policy": {
+    "decided_by": "owner",
+    "decided_at": "2026-12-07",
+    "rule": "platform_max_only",
+    "brand_cap": null,
+    "note": "No brand-side cap; enforce YouTube's own verified limit only."
+  },
+  "notes": [
+    "Counts are Unicode code points; the checker reports them that way.",
+    "Only up to 3 hashtags are shown next to the title; more than 60 causes all of them to be ignored.",
+    "YouTube publishes no minimum Short length; 180 s is a ceiling, not a target.",
+    "Media file limits (size, codec, resolution) cannot be checked until a real file exists; that is Phase 5 upload preflight."
+  ]
+}

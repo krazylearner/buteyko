@@ -58,7 +58,8 @@ Removed at owner's request (do **not** assume these are enforced by the agent): 
 - [x] Owner reviewed the **health-content limits** (2026-12-01): removed no-cure/no-diagnosis/red-flag rules; chose short disclaimer wording. Risk noted above.
 - [x] Forbidden topics + disclosure wording finalized (2026-12-04): **active limits only** (no new brand-safety items; removed rules stay removed); AI-disclosure wording approved. See [`phase-0-open-decisions.md`](phase-0-open-decisions.md).
 - [ ] Data inventory details: per-source inventory, PII scan and extraction done for the **five PDFs** (`data/MANIFEST.md`); source types now identified (videos, transcripts, posts, notes/docs, images, audio) but per-type details `TODO` in `data/INVENTORY.md`. Rights are settled (owner confirmed all rights are theirs, 2026-12-01) — not an open item.
-- [ ] YouTube account/app/API status + current ToS/AI-disclosure rules verified.
+- [x] YouTube **text/media limits** verified against official docs (2026-12-07): title ≤ 100 chars, description ≤ 5,000, no `<`/`>`, hashtags ≤ 60, Shorts ≤ 180 s and square/vertical → `data/platforms/youtube.json`. Hashtag policy: **platform max only** (no brand cap).
+- [ ] YouTube **account/app/API status + current ToS/AI-disclosure rules** verified (still open; limits above do not cover account approval or quota).
 - [ ] OpenCode plan + keys + embeddings + Go verified in console.
 - [x] DB + scheduler chosen (2026-12-04): **SQLite + `node-cron`/OS Task Scheduler**. Content types beyond Shorts: **gated order** (long-form → carousel → text → newsletter). Feedback metric: **raw views** (platform), eval-quality tracked separately.
 

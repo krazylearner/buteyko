@@ -17,6 +17,13 @@ text under each section is kept for history; where it differs from the table, **
 | 7 | Feedback metrics | Owner answered **"raw views"** as the platform metric. Eval-quality metrics are still tracked separately (they are part of the project success metric). |
 | 8 | Media | Owner answered **"all"**: human-recorded video/voice, AI voiceover, and AI avatar/likeness. Synthetic voice/avatar requires disclosure; avatar/likeness requires written consent; licensed music only. |
 
+## Additional decisions (2026-12-07)
+
+| # | item | decision |
+|---|---|---|
+| 9 | Hashtag policy | **Platform max only.** No brand-side cap; enforce YouTube's own verified limit (more than 60 hashtags ⇒ all are ignored). |
+| 10 | Platform limits | Verified against official YouTube docs on **2026-12-07** and recorded in `data/platforms/youtube.json`: title ≤ 100 characters, description ≤ 5,000, no `<`/`>` in either, hashtags ≤ 60, Shorts ≤ 180 s and square/vertical. Re-verify before publishing. |
+
 **Carve-out:** the owner removed the no-cure-claim, no-diagnosis, and red-flag/escalation rules
 on 2026-12-01 (`docs/brief.md` § *Health-content limits*). They are **not** re-added by decision 1.
 

@@ -44,7 +44,9 @@ AI disclosure line:
 ## Process
 
 1. Retrieve context with `node tools/rag-context.js "<topic>" 5`.
-2. Pick one clear idea for a 30–60 second Short (verify current YouTube limits before publishing).
-3. Draft a calm hook, 3–5 beats, and a CTA.
+2. Pick one clear idea for a 30–60 second Short. Limits are verified and dated in
+   `data/platforms/youtube.json`; re-verify before publishing rather than trusting memory.
+3. Draft a title (≤ 100 chars), a description (≤ 5,000 chars, with the disclaimer and hashtags),
+   a calm hook, 3–5 beats, and a CTA.
 4. Cite sources for every physiological claim.
 5. Run the self-check in the `draft-youtube-short` skill.

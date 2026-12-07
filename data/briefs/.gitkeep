@@ -1,0 +1,4 @@
+# Briefs written by `node tools/pipeline.js brief` land here.
+#
+# They are inputs, not published content. Keep the ones you used; they document what a
+# Short was asked to cover. The pipeline's brief command writes YYYY-MM-DD-slug.md.

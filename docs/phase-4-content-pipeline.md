@@ -62,9 +62,11 @@ Quality + safety come from structure: consistent templates, source citations, co
   "idempotency_key": "platform:topic:date:variant",
   "platform": "instagram",
   "account_id": "...",
+  "title": "upload title (YouTube); null elsewhere",
+  "description": "upload description (YouTube); null elsewhere",
   "body": "caption text",
   "thread_parts": [],
-  "media": [{ "type": "image|video", "url_or_path": "...", "alt_text": "...", "caption": "..." }],
+  "media": [{ "type": "image|video", "url_or_path": "...", "duration_seconds": null, "aspect_ratio": "9:16", "alt_text": "...", "caption": "..." }],
   "hashtags": [],
   "cta": "...",
   "link": "...",
@@ -84,11 +86,40 @@ Quality + safety come from structure: consistent templates, source citations, co
 
 - Pipeline (CLI/app), per-platform templates, compliance check, approval queue, post-object store, media generation hooks, audit log.
 
+## Built so far (2026-12-07) — scaffold
+
+| Target | File | State |
+|---|---|---|
+| Post-object store | `tools/store.js` | SQLite (`node:sqlite`, no deps); `posts` + `audit_log`; unique `idempotency_key` |
+| Status machine | `tools/store.js` | `draft → in_review → approved → scheduled → published/failed`; illegal jumps refused |
+| Approval gate | `tools/store.js` | `approved` requires a passing check **and** non-empty `source_refs`; edits clear the check |
+| Compliance check | `tools/compliance.js` | Schema, disclosure, alt text, forbidden phrases, secrets; **citations verified against `chunks.jsonl`** |
+| Platform limits | `data/platforms/youtube.json` + `tools/compliance.js` | **Verified 2026-12-07:** title ≤ 100 chars, description ≤ 5,000, no `<`/`>`, hashtags ≤ 60, video ≤ 180 s and square/vertical. Hashtag policy = platform max only (owner, 2026-12-07) |
+| Brief | `tools/pipeline.js brief` | Writes `data/briefs/YYYY-MM-DD-slug.md` + BM25 preview + next command |
+| Ingest | `tools/pipeline.js ingest` | Validates one agent JSON draft, stores it as `draft`, records the check |
+| Review queue | `tools/pipeline.js list/show/submit/approve/send-back` | CLI only; every change needs `--by` and is audited |
+| Scheduling record | `tools/pipeline.js schedule/unschedule` | Stores `scheduled_at`; **no worker fires it** |
+| Tests | `tools/test-pipeline.js` | 20 in-memory checks; never touches `posts.db` |
+| Platform templates | — | Still YouTube Shorts only |
+| Media generation | — | Not started |
+| Publishing | — | **Not implemented**; Phase 5 reads `status='approved'` |
+
+Honest limits: compliance is structural, not a quality or medical score; media **file** limits
+(size, codec, resolution) cannot be checked until a real video exists; the store is local SQLite
+(no concurrency/backup story yet); `node:sqlite` is experimental on Node 22. Platform numbers come
+from a dated config and should be re-verified before publishing. See `data/store/README.md`.
+
 ## Acceptance criteria
 
 - Given a brief, produces valid per-platform drafts with sources + disclosure + correct limits.
-- Nothing publishes without `approved`.
+  → **Mostly met:** `brief` + the `content-writer` agent produce drafts, and the checker enforces
+  sources, disclosure, schema, title/description/hashtag limits and Short duration/aspect from the
+  dated config. Media file size/codec/resolution remain Phase 5 preflight.
+- Nothing publishes without `approved`. → **Holds in the store** (approval needs a passing check;
+  no publishing code exists). Enforcement at the distribution layer is Phase 5.
 - Schema validated; honest; no fabrication in spot checks; media has alt text; no secrets.
+  → **Structure/citations:** yes (unknown chunk IDs and mismatched refs are rejected).
+  **Factuality/tone:** not checked; human review still required.
 
 ## OpenCode notes
 

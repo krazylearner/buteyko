@@ -8,9 +8,11 @@
     "rag-context": "node tools/rag-context.js",
     "eval:retrieval": "node tools/eval-retrieval.js",
     "eval:answers": "node tools/eval-answers.js",
-    "check:answers": "node tools/check-answers.js"
+    "check:answers": "node tools/check-answers.js",
+    "pipeline": "node tools/pipeline.js",
+    "test:pipeline": "node tools/test-pipeline.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13.0"
   }
 }
