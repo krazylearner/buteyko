@@ -1,0 +1,53 @@
+{
+  "id": "short-20261212-co2-waste-gas",
+  "idempotency_key": "youtube:co2-waste-gas:2026-12-12:v1",
+  "platform": "youtube",
+  "account_id": null,
+  "title": "CO2 isn't just a waste gas — it helps oxygen reach your tissues",
+  "description": "Carbon dioxide gets called a waste gas, but it has a job too: it helps oxygen leave the blood and reach your tissues. A short, calm look at what that means — and one quiet minute of nose breathing.\n\nMade with AI assistance and reviewed by a human. For education only — not medical advice.\n\n#breathwork #buteyko #breathing #co2",
+  "body": "Carbon dioxide gets called a waste gas. It has a job too.\n\nOnce oxygen attaches to haemoglobin in the lungs, CO2 is part of what helps release it into the tissues — the Bohr effect. When CO2 sits too low, less oxygen is offloaded, even if your blood is carrying plenty.\n\nNormal arterial CO2 is usually given as 35 to 45 mmHg. Breathing more than your body needs lowers it.\n\nAnd that sudden urge to grab a big breath? It's mostly a response to rising CO2, not a lack of oxygen.\n\nSo CO2 isn't simply rubbish to flush out. Your body uses it.\n\nOne quiet thing to try: sit comfortably tall, let your breathing soften, and keep it through your nose for a minute.\n\nFor education only — not medical advice.",
+  "thread_parts": [],
+  "media": [
+    {
+      "type": "video",
+      "url_or_path": null,
+      "duration_seconds": null,
+      "aspect_ratio": "9:16",
+      "alt_text": "Vertical video: a pale blue dot drifts from the centre of a dark background toward three soft outlines, then settles back, while short white text lines fade in at the top and bottom.",
+      "caption": "Carbon dioxide gets called a waste gas. It has a job too. Once oxygen attaches to haemoglobin in the lungs, CO2 is part of what helps release it into the tissues — the Bohr effect. When CO2 sits too low, less oxygen is offloaded, even if your blood is carrying plenty. Normal arterial CO2 is usually given as 35 to 45 mmHg. Breathing more than your body needs lowers it. And that sudden urge to grab a big breath? It's mostly a response to rising CO2, not a lack of oxygen. So CO2 isn't simply rubbish to flush out. Your body uses it. One quiet thing to try: sit comfortably tall, let your breathing soften, and keep it through your nose for a minute. For education only — not medical advice."
+    }
+  ],
+  "hashtags": ["#breathwork", "#buteyko", "#breathing", "#co2"],
+  "cta": "Try one quiet minute of nose breathing, and save this for later.",
+  "link": null,
+  "source_refs": [
+    {
+      "title": "Buteyko For the Reversal of Chronic Hyperventilation (rev. 1.2)",
+      "url_or_path": "data/raw/buteyko-reversal-of-chronic-hyperventilation-kolb-v1.2.pdf#page=3",
+      "chunk_id": "KOLB-CHV-1.2-p3-c4"
+    },
+    {
+      "title": "Buteyko For the Reversal of Chronic Hyperventilation (rev. 1.2)",
+      "url_or_path": "data/raw/buteyko-reversal-of-chronic-hyperventilation-kolb-v1.2.pdf#page=2",
+      "chunk_id": "KOLB-CHV-1.2-p2-c2"
+    },
+    {
+      "title": "Desensitize the Feeling of Breathlessness with Buteyko Breath-Holding Techniques",
+      "url_or_path": "data/raw/1-Resp-Care-Breath-Hold-BBA-v2.pdf#page=1",
+      "chunk_id": "BBA-DESENS-2021-p1-c1"
+    },
+    {
+      "title": "Hyperventilation and Cardiovascular Health — The Buteyko Clinic breathing retraining programme",
+      "url_or_path": "data/raw/Hyperventilation-cardiovascular-healthv170812 (1).pdf#page=2",
+      "chunk_id": "HV-CARDIO-2017-p2-c2"
+    }
+  ],
+  "ai_disclosure": true,
+  "disclosure_text": "Made with AI assistance and reviewed by a human. For education only — not medical advice.",
+  "scheduled_at": null,
+  "status": "draft",
+  "approved_by": null,
+  "post_id": null,
+  "published_url": null,
+  "metrics": {}
+}

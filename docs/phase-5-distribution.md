@@ -81,3 +81,53 @@ Publishing is where irreversible, externally-visible actions happen. Reliability
 ## Next
 
 Phase 6 — Automate + learn ([`phase-6-automate-learn.md`](phase-6-automate-learn.md)).
+
+---
+
+## Media + publishing toolchain (owner decision, 2026-12-12)
+
+**Decision:** use **MoneyPrinterTurbo** (MIT) to render Shorts, and **Upload-Post** for
+publishing. This supersedes the 2026-12-07 "paid AI media only, local assembly dropped"
+decision — the paid Console image/video models still fail with `Invalid credential` /
+`Missing API key`, so no AI-generated visuals were ever produced.
+
+### Verified (2026-12-12, from the upstream repository)
+
+| Fact | Source |
+|---|---|
+| MIT licence | `LICENSE` |
+| `--video-script` skips LLM script generation; `--video-aspect` accepts 9:16 / 16:9 / 1:1 | `cli.py` |
+| Voice ids such as `en-US-AriaNeural` | `docs/voice-list.txt` |
+| Min config: 4 cores / 4 GB RAM; GPU not required | `README.md` |
+| MPT does **not** call YouTube directly — cross-posting goes through Upload-Post | `app/services/upload_post.py` |
+| `POST {base}/api/upload` (multipart), `GET {base}/api/uploadposts/status?request_id=`, `Authorization: Apikey <key>` | `app/services/upload_post.py` |
+
+### Trade-offs recorded, not hidden
+
+1. **Account custody.** Upload-Post holds the connected YouTube account; we do not own
+   the OAuth client. This is Option A (scheduler product) from *Steps → A*, chosen
+   knowingly. Secrets stay in env vars; nothing is committed.
+2. **Not official APIs.** `AGENTS.md` §6 prefers official APIs; a third-party publisher is
+   the accepted exception here. Re-verify Upload-Post's current terms and data handling
+   before the first real upload.
+3. **Stock footage, not generated visuals.** Output is Pexels/Pixabay (or local) clips.
+   That suits breathwork B-roll and avoids the AI-video credential problem.
+4. **Edge TTS** is free and needs no key, but it is a Microsoft endpoint rather than a
+   contracted service. Check this before a brand-bearing voice goes out.
+5. **MPT's own auto-upload stays off.** Renders are exported and published only through
+   `tools/publish.js`, so `approved → scheduled → published` and the compliance check
+   stay in front of every post.
+
+### Implemented on this branch (scaffold only)
+
+- `tools/publish.js` — preflight + Upload-Post client; dry run by default; requires
+  `BUTEYKO_PUBLISH_ENABLED=1`, `--confirm`, and a scheduled post. `store.recordPublish()`
+  writes `post_id` / `published_url` and audits the result.
+- `tools/mpt.js` — builds and optionally runs the MPT render command from the approved
+  `body`; strips `UPLOAD_POST*` from the render environment.
+- `tools/test-publish.js` — 22 tests, no network (injected HTTP).
+
+**Not done, and not claimed:** MPT is not installed here (Python is 2.7 only; the desktop
+build or Python 3.11 + `uv` is required), no Pexels key, no Upload-Post account, and no
+real upload has ever run. The response shape of `results` is therefore still unverified.
+

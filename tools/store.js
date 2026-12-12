@@ -378,6 +378,36 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     return getPost(id);
   }
 
+  // Phase 5: record the outcome of one real publish attempt. Only a scheduled post
+  // can be published or marked failed, so the human gate and compliance check stay
+  // upstream of this call.
+  function recordPublish(id, { ok, postId = null, url = null, note = null } = {}, { actor = 'publisher' } = {}) {
+    const current = getPost(id);
+    if (!current) throw new StoreError(`no post with id "${id}"`);
+    if (current.status !== 'scheduled') {
+      throw new StoreError(
+        `cannot record a publish for "${id}" in status "${current.status}"; only scheduled posts publish`,
+      );
+    }
+    const actorName = String(actor || '').trim();
+    if (!actorName) throw new StoreError('an actor is required to record a publish');
+
+    const ts = nowIso();
+    const to = ok ? 'published' : 'failed';
+    db.exec('BEGIN');
+    try {
+      db.prepare(
+        'UPDATE posts SET status = ?, post_id = ?, published_url = ?, updated_at = ? WHERE id = ?',
+      ).run(to, postId, url, ts, id);
+      audit(id, ok ? 'published' : 'publish-failed', current.status, to, actorName, note, ts);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    return getPost(id);
+  }
+
   function auditFor(id) {
     return db
       .prepare('SELECT * FROM audit_log WHERE post_id = ? ORDER BY seq ASC')
@@ -404,6 +434,7 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     updatePost,
     recordChecks,
     transition,
+    recordPublish,
     auditFor,
     stats,
     close: () => db.close(),
