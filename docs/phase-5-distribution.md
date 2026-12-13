@@ -58,8 +58,12 @@ current plan.
 
 ### What still needs an owner action
 
-1. Set `POSTIZ_API_URL`, `POSTIZ_API_KEY`, `POSTIZ_INTEGRATION_ID` in `.env` (gitignored).
-2. Run `node tools/postiz.js probe` to confirm the channel id.
+1. `.env` now has `POSTIZ_API_URL` set to `https://postiz.aalpha.media/api/public/v1` and
+   `POSTIZ_API_KEY` set (the key was pasted into `.env`; never commit it). **Still needed:
+   `POSTIZ_INTEGRATION_ID`** — run `node tools/postiz.js probe` (after exporting the
+   `.env` values) once a channel is connected.
+2. The probe currently returns **no connected integrations** — connect the **YouTube** channel
+   in Postiz first, then re-run the probe.
 3. Create/approve the **YouTube OAuth app inside Postiz** and complete Google's verification;
    that app, not Upload-Post, now holds the channel.
 4. Re-verify Postiz's current terms, AGPL obligations (running an unmodified instance as a

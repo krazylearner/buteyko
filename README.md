@@ -26,40 +26,20 @@ Current state: Phase 1 lexical RAG + Phase 2 baseline measured. **The full 11-ca
 
 ## Content lifecycle
 
-One Short, end to end. Everything inside the first box is local, reversible and owned by this
+One Short, end to end. Everything before the Postiz box is local, reversible and owned by this
 repo. Postiz owns approval, scheduling, publishing, retries and analytics — so no code here can
 publish on its own.
 
 ```mermaid
 flowchart TD
-  subgraph LOCAL["Local repo: drafts and review only, nothing publishes here"]
-    A["Topic and angle"] --> B["brief<br/>tools/pipeline.js<br/>writes data/briefs/YYYY-MM-DD-slug.md"]
-    CHUNKS[("data/rag/chunks.jsonl<br/>23 citable chunks")]
-    CHUNKS -.->|BM25 preview via tools/retrieve.js| B
-    B --> C["draft<br/>content-writer agent<br/>prompts/system_prompt.md<br/>skill: draft-youtube-short"]
-    CHUNKS -.->|node tools/rag-context.js| C
-    LIMITS[("data/platforms/youtube.json<br/>verified 2026-12-07")] -.->|limits| C
-    C --> D["JSON post object<br/>status: draft"]
-    D --> E["ingest<br/>tools/pipeline.js ingest"]
-    E --> F{"tools/compliance.js<br/>schema, citation provenance,<br/>YouTube limits, disclosure"}
-    F -->|errors| C
-    F -->|pass| G[("tools/store.js<br/>SQLite data/store/posts.db<br/>status draft + audit log")]
-    G --> H["check<br/>tools/pipeline.js check"]
-    H --> G
-    G --> I["submit<br/>tools/pipeline.js submit --by<br/>draft to in_review"]
-    I -.->|send back| G
-    I --> J["render<br/>tools/mpt.js run<br/>MoneyPrinterTurbo in .mpt/"]
-    J --> K["MP4 1080x1920<br/>checked with ffprobe"]
-    K --> U["attach media<br/>pipeline update --file<br/>sets media.url_or_path + duration"]
-    U --> V{"tools/postiz.js preflight<br/>in_review, passing check,<br/>source_refs, real file, disclaimer"}
-    V -->|fail| G
-    V -->|pass, then confirm| W["handoff<br/>tools/postiz.js push<br/>POST /upload then POST /posts type=draft<br/>store.recordPush sets postiz_post_id"]
-  end
-
-  subgraph POSTIZ["Self-hosted Postiz: approval, scheduling, publishing"]
-    W --> X["Human reviews and edits<br/>then approves and schedules<br/>in the Postiz calendar"]
-    X --> Y["YouTube adapter<br/>OAuth + upload"]
-    Y --> Z["Published Short<br/>+ analytics stay in Postiz"]
+  A["Topic"] --> B["Brief: pipeline brief"]
+  B --> C["Draft: content-writer agent"]
+  C --> D["Ingest + compliance check"]
+  D --> E["Submit: draft to in_review"]
+  E --> F["Render: tools/mpt.js"]
+  F --> G["Handoff: tools/postiz.js push<br/>(creates a Postiz draft)"]
+  subgraph POSTIZ["Self-hosted Postiz"]
+    G --> H["Human approves, schedules, publishes<br/>(YouTube adapter, analytics)"]
   end
 ```
 
