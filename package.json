@@ -10,7 +10,10 @@
     "eval:answers": "node tools/eval-answers.js",
     "check:answers": "node tools/check-answers.js",
     "pipeline": "node tools/pipeline.js",
-    "test:pipeline": "node tools/test-pipeline.js"
+    "mpt": "node tools/mpt.js",
+    "publish": "node tools/publish.js",
+    "test:pipeline": "node tools/test-pipeline.js",
+    "test:publish": "node tools/test-publish.js"
   },
   "engines": {
     "node": ">=22.13.0"

@@ -305,6 +305,48 @@ test('MPT plan reports word count and no auto-publish', () => {
   assert.strictEqual(plan.script_words, post.body.trim().split(/\s+/).length);
 });
 
+test('MPT runner prefers MPT_PYTHON and finds cli.py inside MPT_DIR', () => {
+  const runner = mpt.resolveRunner({
+    MPT_PYTHON: 'C:/py/python.exe',
+    MPT_DIR: 'C:/mpt/MoneyPrinterTurbo',
+  });
+  assert.strictEqual(runner.ok, true);
+  assert.strictEqual(runner.source, 'MPT_PYTHON');
+  assert.strictEqual(runner.cmd, 'C:/py/python.exe');
+  assert.strictEqual(runner.prefixArgs.length, 1);
+  assert.ok(/cli\.py$/.test(runner.prefixArgs[0]));
+  assert.strictEqual(runner.cwd, 'C:/mpt/MoneyPrinterTurbo');
+});
+
+test('MPT runner honours an explicit MPT_CLI over MPT_DIR', () => {
+  const runner = mpt.resolveRunner({
+    MPT_PYTHON: 'C:/py/python.exe',
+    MPT_DIR: 'C:/mpt',
+    MPT_CLI: 'C:/elsewhere/cli.py',
+  });
+  assert.deepStrictEqual(runner.prefixArgs, ['C:/elsewhere/cli.py']);
+});
+
+test('MPT runner drops the `cli` subcommand when running cli.py directly', () => {
+  const post = draft({ status: 'scheduled', approved_by: 'Owner' });
+  const { args } = mpt.buildCommand(post);
+  const script = mpt.resolveRunner({ MPT_PYTHON: 'C:/py/python.exe', MPT_DIR: 'C:/mpt' });
+  const command = mpt.resolveRunner({ MPT_BIN: 'C:/bin/mpt.exe' });
+
+  assert.strictEqual(args[0], 'cli');
+  assert.deepStrictEqual(mpt.runnerArgs(script, args)[0], 'C:/mpt/cli.py'.replace(/\//g, path.sep));
+  assert.ok(!mpt.runnerArgs(script, args).includes('cli'));
+  assert.strictEqual(mpt.runnerArgs(command, args)[0], 'cli');
+});
+
+test('MPT render refuses to spawn a .cmd wrapper (EINVAL on Windows)', () => {
+  const post = draft({ status: 'scheduled', approved_by: 'Owner' });
+  assert.throws(
+    () => mpt.render(post, {}, { env: { MPT_BIN: 'C:/bin/mpt.cmd' }, stdio: 'ignore' }),
+    /cannot spawn \.cmd/,
+  );
+});
+
 (async () => {
   for (const [name, fn] of asyncTests) await testAsync(name, fn);
 

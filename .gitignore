@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+# MoneyPrinterTurbo checkout + its venv (installed locally, never committed)
+.mpt/
 
 # Build output
 dist/

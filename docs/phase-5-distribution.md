@@ -123,11 +123,48 @@ decision — the paid Console image/video models still fail with `Invalid creden
 - `tools/publish.js` — preflight + Upload-Post client; dry run by default; requires
   `BUTEYKO_PUBLISH_ENABLED=1`, `--confirm`, and a scheduled post. `store.recordPublish()`
   writes `post_id` / `published_url` and audits the result.
-- `tools/mpt.js` — builds and optionally runs the MPT render command from the approved
-  `body`; strips `UPLOAD_POST*` from the render environment.
-- `tools/test-publish.js` — 22 tests, no network (injected HTTP).
+- `tools/mpt.js` — builds the MPT render command from the approved `body`; strips
+  `UPLOAD_POST*` from the render environment. **It now has a CLI** (`node tools/mpt.js`):
+  `probe` shows how MPT will be started, `plan <id>` prints the command and renders nothing,
+  `run <id>` renders. Planning is the default; only `run` touches disk or network.
+- `tools/test-publish.js` — 26 tests, no network (injected HTTP).
 
-**Not done, and not claimed:** MPT is not installed here (Python is 2.7 only; the desktop
-build or Python 3.11 + `uv` is required), no Pexels key, no Upload-Post account, and no
-real upload has ever run. The response shape of `results` is therefore still unverified.
+### Local install (2026-12-13, verified on this machine)
+
+| What | Where | How it was checked |
+|---|---|---|
+| Python 3.11.9, per-user, not added to PATH | `.mpt/python311/` (gitignored) | `python --version` |
+| MoneyPrinterTurbo v1.3.12 (MIT) | `.mpt/MoneyPrinterTurbo/` (gitignored) | `git clone`, `cli.py --help` |
+| MPT venv from the pinned lock | `.mpt/MoneyPrinterTurbo/.venv` | `uv sync --frozen` |
+| Every flag `tools/mpt.js` emits still exists | — | `cli.py --help` on this clone |
+| Node cannot spawn a `.cmd`/`.bat` (EINVAL) | — | direct probe, both a test `.cmd` and `mpt.cmd` |
+
+Two consequences are baked into `tools/mpt.js`: it starts `python cli.py` directly
+(`MPT_PYTHON` + `MPT_DIR`) because a `mpt.cmd` wrapper cannot be spawned, and it drops the
+`cli` subcommand token on that path (`mpt cli ...` vs `python cli.py ...`). Both were bugs
+found by running it, not by reading the docs. The upstream package also ships an `mpt`
+console script now (`pip install mpt`); the clone + `uv sync` route was used instead so the
+version stays pinned by `uv.lock`.
+
+**Not done, and not claimed:** no Pexels key, no Upload-Post account, and no real upload has
+ever run. The response shape of `results` is therefore still unverified.
+
+### First render (2026-12-13) — test fixture only
+
+```
+node tools/mpt.js run short-20261207-air-hunger --source local --materials .mpt/test/bg.mp4
+```
+
+With `MPT_PYTHON` and `MPT_DIR` set, MPT returned `status: 0` after about two minutes and wrote
+`final-1.mp4`. `ffprobe` on that file: **1080x1920, 30 fps, 58.43 s, 5.59 MB** — a valid
+Shorts-shaped vertical clip. Pipeline from the log: Edge TTS (`en-US-AriaNeural`) produced
+58.4 s of audio, subtitles came from the `edge` provider, and the 20 s local clip was looped
+into 12 segments to cover the audio. (The outer PowerShell pipeline reported exit 1 because of
+the `Select-Object -Last` truncation, the same artifact seen with `cli.py --help`; the file and
+its ffprobe output are the evidence, not that wrapper code.)
+
+**Not publishable, and nothing was published.** The only material was a gradient placeholder
+generated with ffmpeg as a render fixture. Real B-roll needs `PEXELS_API_KEY` or a licensed
+local library. `short-20261207-air-hunger` still has `media.url_or_path: null`, so its publish
+preflight still fails `no_media` — deliberately.
 

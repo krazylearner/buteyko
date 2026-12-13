@@ -1,7 +1,7 @@
 // Phase 5 media scaffold: render a Short with MoneyPrinterTurbo (MIT).
 //
-// MPT is an external Python app, not vendored here. This module only builds the
-// render command from an approved post object and can run it when MPT is installed.
+// MPT is an external Python app, not vendored here. This module builds the render
+// command from an approved post object and can run it when MPT is installed.
 //
 // Verified from the upstream repo on 2026-12-12 (README + cli.py):
 //   - `--video-script` supplies a complete script and skips LLM script generation.
@@ -11,8 +11,20 @@
 //   - Publishing is a separate toggle inside MPT; we keep it off and publish
 //     through tools/publish.js so the approval gate stays in front of it.
 //
-// NOT verified: an actual render on this machine (MPT is not installed yet).
+// Re-checked against the cloned repo (v1.3.12, 2026-12-13): every flag used below
+// still exists. `--video-source pexels` still needs PEXELS_API_KEY.
+//
+// How MPT is invoked on Windows: Node cannot spawn a .cmd/.bat file directly
+// (`spawnSync` returns EINVAL), so point MPT_PYTHON at the venv interpreter and
+// let this module call `cli.py` itself. MPT_BIN stays for a real native binary.
+//
+//   MPT_PYTHON=C:\path\to\.mpt\venv\Scripts\python.exe
+//   MPT_DIR=C:\path\to\.mpt\MoneyPrinterTurbo      (also used as the cwd)
+//
+// NOT verified: an actual render on this machine.
 
+const fs = require('fs');
+const path = require('path');
 const { spawnSync } = require('child_process');
 
 const DEFAULT_VOICE = 'en-US-AriaNeural';
@@ -96,27 +108,165 @@ function plan(post, options = {}) {
   };
 }
 
-function hasMpt(env = process.env) {
-  if (env.MPT_BIN) return { ok: true, bin: env.MPT_BIN, source: 'MPT_BIN' };
+// Work out how to start MPT. Preference order:
+//   1. MPT_PYTHON (+ MPT_CLI, or MPT_DIR/cli.py) — works on Windows.
+//   2. MPT_BIN — a real executable (not a .cmd/.bat).
+//   3. `mpt` on PATH.
+//   `mode` matters: the `mpt` console script takes a subcommand (`mpt cli ...`),
+//   while a direct `python cli.py` run must not receive that extra `cli` token.
+function resolveRunner(env = process.env) {
+  if (env.MPT_PYTHON) {
+    const dir = env.MPT_DIR || '';
+    const cli = env.MPT_CLI || (dir ? path.join(dir, 'cli.py') : 'cli.py');
+    return {
+      ok: true,
+      mode: 'script',
+      cmd: env.MPT_PYTHON,
+      prefixArgs: [cli],
+      cwd: dir || undefined,
+      source: 'MPT_PYTHON',
+    };
+  }
+  if (env.MPT_BIN) {
+    return { ok: true, mode: 'command', cmd: env.MPT_BIN, prefixArgs: [], cwd: env.MPT_DIR || undefined, source: 'MPT_BIN' };
+  }
   const probe = process.platform === 'win32' ? 'where' : 'which';
   const res = spawnSync(probe, ['mpt'], { encoding: 'utf8' });
   if (res.status === 0 && res.stdout.trim()) {
-    return { ok: true, bin: 'mpt', source: probe, path: res.stdout.trim().split(/\r?\n/)[0] };
+    const found = res.stdout.trim().split(/\r?\n/)[0];
+    return { ok: true, mode: 'command', cmd: 'mpt', prefixArgs: [], cwd: env.MPT_DIR || undefined, source: probe, path: found };
   }
   return { ok: false };
 }
 
+// Turn the upstream `mpt cli <flags>` argument list into what this runner needs.
+function runnerArgs(runner, args) {
+  const flags = runner.mode === 'script' ? args.slice(1) : args;
+  return [...runner.prefixArgs, ...flags];
+}
+
+// Kept for the existing self-test/API surface.
+function hasMpt(env = process.env) {
+  return resolveRunner(env);
+}
+
+function batchFileError(bin) {
+  return new Error(
+    `MPT is resolved to a batch file (${bin}); Node cannot spawn .cmd/.bat without a shell. ` +
+      'Set MPT_PYTHON to the venv python and MPT_DIR to the MPT checkout instead of MPT_BIN.',
+  );
+}
+
 function render(post, options = {}, { env = process.env, stdio = 'inherit' } = {}) {
-  const probe = hasMpt(env);
-  if (!probe.ok) {
+  const runner = resolveRunner(env);
+  if (!runner.ok) {
     throw new Error(
-      'MoneyPrinterTurbo is not installed: no `mpt` on PATH and MPT_BIN is unset. ' +
+      'MoneyPrinterTurbo is not installed: no `mpt` on PATH, and neither MPT_PYTHON nor MPT_BIN is set. ' +
         'Install it first (see docs/phase-5-distribution.md), then re-run.',
     );
   }
-  const { cmd, args } = buildCommand(post, options);
-  const res = spawnSync(probe.bin, args, { env: renderEnv(env), stdio });
-  return { status: res.status, signal: res.signal };
+  const resolved = runner.path || runner.cmd;
+  if (/\.(cmd|bat)$/i.test(resolved)) throw batchFileError(resolved);
+
+  const { args } = buildCommand(post, options);
+  const res = spawnSync(runner.cmd, runnerArgs(runner, args), {
+    env: renderEnv(env),
+    cwd: runner.cwd,
+    stdio,
+  });
+  return { status: res.status, signal: res.signal, error: res.error ? res.error.message : undefined };
+}
+
+// --- CLI -------------------------------------------------------------------
+// Planning is the default; only `run` (and --run) touches disk/network.
+
+function flag(argv, name) {
+  const index = argv.indexOf(`--${name}`);
+  if (index === -1) return undefined;
+  const next = argv[index + 1];
+  return next === undefined || next.startsWith('--') ? true : next;
+}
+
+function parseOptions(argv) {
+  const materials = flag(argv, 'materials');
+  return {
+    aspect: typeof flag(argv, 'aspect') === 'string' ? flag(argv, 'aspect') : '9:16',
+    source: typeof flag(argv, 'source') === 'string' ? flag(argv, 'source') : 'pexels',
+    voice: typeof flag(argv, 'voice') === 'string' ? flag(argv, 'voice') : DEFAULT_VOICE,
+    language: typeof flag(argv, 'language') === 'string' ? flag(argv, 'language') : 'en-US',
+    materials: typeof materials === 'string' ? materials.split(',').map((item) => item.trim()).filter(Boolean) : null,
+  };
+}
+
+function main(argv) {
+  const positional = argv.filter((value, index) => {
+    if (value.startsWith('--')) return false;
+    const previous = argv[index - 1];
+    return !(previous && previous.startsWith('--'));
+  });
+  const command = positional[0];
+  const id = positional[1];
+  const runner = resolveRunner();
+  const options = parseOptions(argv);
+
+  if (command === 'probe') {
+    console.log(JSON.stringify(runner, null, 2));
+    if (!runner.ok) process.exitCode = 1;
+    return 'probe';
+  }
+
+  if (command === 'plan' || command === 'run') {
+    if (!id) throw new Error('usage: node tools/mpt.js plan|run <post-id> [--source local --materials a,b]');
+    const { createStore } = require('./store');
+    const store = createStore();
+    try {
+      const post = store.getPost(id);
+      if (!post) throw new Error(`no post with id "${id}"`);
+
+      const preview = plan(post, options);
+      const shown = runner.ok
+        ? [runner.cmd, ...runnerArgs(runner, preview.args)].map(shellQuote).join(' ')
+        : preview.command;
+      console.log(`MPT ${command.toUpperCase()}  ${post.id} (${post.status})  ~${preview.script_words} words`);
+      console.log(shown);
+      for (const warning of preview.warnings) console.log(`  warn  ${warning}`);
+
+      if (command === 'plan') {
+        console.log(`\nNothing rendered. Runner: ${runner.ok ? `${runner.source} -> ${runner.cmd}` : 'not found'}`);
+        if (!runner.ok) process.exitCode = 1;
+        return 'plan';
+      }
+
+      const result = render(post, options);
+      console.log(JSON.stringify(result, null, 2));
+      if (result.status !== 0) process.exitCode = 1;
+      return 'run';
+    } finally {
+      store.close();
+    }
+  }
+
+  console.log(`Phase 5 media scaffold — planning is the default; only \`run\` renders.
+
+  probe                          show how MPT will be started (env only)
+  plan <post-id>                 print the MPT command; nothing rendered
+  run  <post-id>                 render the approved body to video
+       [--aspect 9:16|16:9|1:1] [--voice NAME] [--language en-US]
+       [--source pexels|local] [--materials path1,path2]
+
+Environment: MPT_PYTHON + MPT_DIR (Windows), or MPT_BIN, or \`mpt\` on PATH.
+Renders are never published here; tools/publish.js keeps the approval gate.`);
+  process.exitCode = command ? 1 : 0;
+  return 'help';
+}
+
+if (require.main === module) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
 
 module.exports = {
@@ -125,6 +275,8 @@ module.exports = {
   buildCommand,
   renderEnv,
   plan,
+  resolveRunner,
+  runnerArgs,
   hasMpt,
   render,
 };
