@@ -160,17 +160,16 @@ Phase 6 — Automate + learn ([`phase-6-automate-learn.md`](phase-6-automate-lea
 
 ---
 
-## Media + publishing toolchain (owner decision, 2026-12-12) — **SUPERSEDED**
+## Media rendering: MoneyPrinterTurbo (2026-12-12, **current**)
 
-> **Superseded 2026-12-13:** the publishing half (Upload-Post) was removed in favour of
-> self-hosted Postiz; see the decision section at the top. The **MoneyPrinterTurbo** render
-> half still stands. `tools/publish.js` and `tools/test-publish.js` no longer exist; the
-> `UPLOAD_POST_*` environment variables are gone. The text below is kept as history.
+> The 2026-12-13 Postiz decision replaced only the **publishing** half of the original
+> 2026-12-12 toolchain. Rendering with MPT still stands. The Upload-Post half is kept as history
+> at the end of this file.
 
-**Decision:** use **MoneyPrinterTurbo** (MIT) to render Shorts, and **Upload-Post** for
-publishing. This supersedes the 2026-12-07 "paid AI media only, local assembly dropped"
-decision — the paid Console image/video models still fail with `Invalid credential` /
-`Missing API key`, so no AI-generated visuals were ever produced.
+**Decision:** use **MoneyPrinterTurbo** (MIT) to render Shorts — script in, vertical MP4 out.
+This supersedes the 2026-12-07 "paid AI media only, local assembly dropped" decision: the paid
+Console image/video models still fail with `Invalid credential` / `Missing API key`, so no
+AI-generated visuals were ever produced.
 
 ### Verified (2026-12-12, from the upstream repository)
 
@@ -180,35 +179,25 @@ decision — the paid Console image/video models still fail with `Invalid creden
 | `--video-script` skips LLM script generation; `--video-aspect` accepts 9:16 / 16:9 / 1:1 | `cli.py` |
 | Voice ids such as `en-US-AriaNeural` | `docs/voice-list.txt` |
 | Min config: 4 cores / 4 GB RAM; GPU not required | `README.md` |
-| MPT does **not** call YouTube directly — cross-posting goes through Upload-Post | `app/services/upload_post.py` |
-| `POST {base}/api/upload` (multipart), `GET {base}/api/uploadposts/status?request_id=`, `Authorization: Apikey <key>` | `app/services/upload_post.py` |
 
 ### Trade-offs recorded, not hidden
 
-1. **Account custody.** Upload-Post holds the connected YouTube account; we do not own
-   the OAuth client. This is Option A (scheduler product) from *Steps → A*, chosen
-   knowingly. Secrets stay in env vars; nothing is committed.
-2. **Not official APIs.** `AGENTS.md` §6 prefers official APIs; a third-party publisher is
-   the accepted exception here. Re-verify Upload-Post's current terms and data handling
-   before the first real upload.
-3. **Stock footage, not generated visuals.** Output is Pexels/Pixabay (or local) clips.
+1. **Stock footage, not generated visuals.** Output is Pexels/Pixabay (or local) clips.
    That suits breathwork B-roll and avoids the AI-video credential problem.
-4. **Edge TTS** is free and needs no key, but it is a Microsoft endpoint rather than a
+2. **Edge TTS** is free and needs no key, but it is a Microsoft endpoint rather than a
    contracted service. Check this before a brand-bearing voice goes out.
-5. **MPT's own auto-upload stays off.** Renders are exported and published only through
-   `tools/publish.js`, so `approved → scheduled → published` and the compliance check
-   stay in front of every post.
+3. **MPT's own auto-upload stays off.** Renders are exported and handed to Postiz through
+   `tools/postiz.js`, so the draft handoff and its gates stay in front of every post.
 
-### Implemented on this branch (scaffold only)
+### Implemented (current)
 
-- `tools/publish.js` — preflight + Upload-Post client; dry run by default; requires
-  `BUTEYKO_PUBLISH_ENABLED=1`, `--confirm`, and a scheduled post. `store.recordPublish()`
-  writes `post_id` / `published_url` and audits the result.
-- `tools/mpt.js` — builds the MPT render command from the approved `body`; strips
-  `UPLOAD_POST*` from the render environment. **It now has a CLI** (`node tools/mpt.js`):
+- `tools/mpt.js` — builds the MPT render command from the reviewed `body`; strips
+  publishing credentials (`UPLOAD_POST*`, `POSTIZ_*`) from the render environment.
+  **It now has a CLI** (`node tools/mpt.js`):
   `probe` shows how MPT will be started, `plan <id>` prints the command and renders nothing,
   `run <id>` renders. Planning is the default; only `run` touches disk or network.
-- `tools/test-publish.js` — 26 tests, no network (injected HTTP).
+- `tools/test-mpt.js` — 8 tests, no render and no network (command shape, runner
+  resolution, env stripping).
 
 ### Local install (2026-12-13, verified on this machine)
 
@@ -249,4 +238,44 @@ its ffprobe output are the evidence, not that wrapper code.)
 generated with ffmpeg as a render fixture. Real B-roll needs `PEXELS_API_KEY` or a licensed
 local library. `short-20261207-air-hunger` still has `media.url_or_path: null`, so its Postiz
 handoff preflight still fails `no_media` — deliberately.
+
+---
+
+## Publishing history: Upload-Post (2026-12-12 → superseded 2026-12-13)
+
+Kept for traceability. **This is not the current plan.** Publishing moved to self-hosted
+Postiz; see the decision section at the top of this file.
+
+**Original decision:** use **MoneyPrinterTurbo** (MIT) to render Shorts, and **Upload-Post**
+for publishing. This supersedes the 2026-12-07 "paid AI media only, local assembly dropped"
+decision.
+
+### Verified at the time (2026-12-12, from the upstream repository)
+
+| Fact | Source |
+|---|---|
+| MPT does **not** call YouTube directly — cross-posting goes through Upload-Post | `app/services/upload_post.py` |
+| `POST {base}/api/upload` (multipart), `GET {base}/api/uploadposts/status?request_id=`, `Authorization: Apikey <key>` | `app/services/upload_post.py` |
+
+### Trade-offs recorded at the time
+
+1. **Account custody.** Upload-Post held the connected YouTube account; the project did not
+   own the OAuth client. Postiz removes that custody, but as a self-hosted instance the
+   YouTube OAuth app becomes ours.
+2. **Not official APIs.** A third-party publisher was the accepted exception to the
+   official-API preference in `AGENTS.md` §6. Replaced by self-hosted Postiz.
+
+### Removed on 2026-12-13
+
+- `tools/publish.js` — preflight + Upload-Post client; dry run by default; required
+  `BUTEYKO_PUBLISH_ENABLED=1`, `--confirm`, and a scheduled post. `store.recordPublish()`
+  wrote `post_id` / `published_url` and audited the result.
+- `tools/test-publish.js` — 26 tests, no network (injected HTTP).
+- Environment variables: `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USERNAME`, `UPLOAD_POST_API_BASE`,
+  `BUTEYKO_PUBLISH_ENABLED`.
+- The local `approve` / `schedule` / `unschedule` commands, the `approved` / `scheduled` /
+  `published` / `failed` statuses and the `approved_by` / `post_id` / `published_url` /
+  `metrics` columns.
+
+No Upload-Post account ever existed and no upload was ever made.
 
