@@ -12,7 +12,7 @@ text under each section is kept for history; where it differs from the table, **
 | 2 | AI disclosure | **Approved wording:** "Made with AI assistance and reviewed by a human. For education only — not medical advice." on every Short; extra synthetic-media disclosure only when voice/avatar is synthetic. |
 | 3 | Training exclusions | Owner answered **"no limit"** — no additional training exclusions. |
 | 4 | Source inventory | Owner has **videos, transcripts, past social posts, notes/docs, images/graphics, audio/voice**. No courses listed. Details tracked in `data/INVENTORY.md`; unknown fields stay `TODO`. |
-| 5 | DB + scheduler | **SQLite** for posts/approval/audit/idempotency; **`node-cron` or OS Task Scheduler** for timing. |
+| 5 | DB + scheduler | **SQLite** for posts/approval/audit/idempotency; **`node-cron` or OS Task Scheduler** for timing. *(Scheduler half superseded 2026-12-13: Postiz schedules — see §5.)* |
 | 6 | Content beyond Shorts | **Gated order:** long-form YouTube → carousel → text posts → newsletter. |
 | 7 | Feedback metrics | Owner answered **"raw views"** as the platform metric. Eval-quality metrics are still tracked separately (they are part of the project success metric). |
 | 8 | Media | Owner answered **"all"**: human-recorded video/voice, AI voiceover, and AI avatar/likeness. Synthetic voice/avatar requires disclosure; avatar/likeness requires written consent; licensed music only. |
@@ -124,6 +124,11 @@ Only the two PDFs are inventoried today. Proposed inventory table to fill in
 - Revisit if/when multi-platform posting is added.
 
 **Owner action:** approve or pick alternatives.
+
+> **Update (2026-12-13):** the scheduler half of this decision is **superseded**. Local
+> scheduling was removed; **self-hosted Postiz** owns scheduling and publishing. SQLite stays as
+> the local draft store only (no approval queue, no publish state). See
+> `docs/phase-5-distribution.md`. The original text above is kept as the 2026-12-04 record.
 
 ---
 

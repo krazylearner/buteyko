@@ -1,31 +1,94 @@
 # Phase 5 — Distribution
 
-**Goal:** Publish approved post objects reliably. **Start with one platform end-to-end**, then add others. Choose **scheduler product** vs. **open-source scheduler** vs. **n8n** vs. **own adapter on official APIs**. Media, retries, **idempotency**, rate limits, record results, analytics.
+**Goal:** Publish approved post objects reliably. **Start with one platform end-to-end**, then add others. The distribution layer is **self-hosted Postiz** (owner decision, 2026-12-13): it owns approval, scheduling, publishing, retries, rate limits, analytics and the platform adapters. This repo keeps only the draft/compliance pipeline, the renderer, and a thin handoff that creates a Postiz **draft**.
 
 ---
 
-## Objective
+## Distribution decision (2026-12-13): self-hosted Postiz
 
-A distribution layer that takes `status=approved` posts and publishes to target platforms safely, exactly-once, within policy, recording `post_id` + metrics. 
+**Decision:** use **[Postiz](https://github.com/gitroomhq/postiz-app)** (AGPL-3.0, self-hosted) for approval, scheduling and publishing. It replaces the **Upload-Post** scaffold built on 2026-12-12.
 
-## Why
+### Why
 
-Publishing is where irreversible, externally-visible actions happen. Reliability (no double-post, retries, idempotency, rate limits), policy compliance, and **human approval upstream** matter more than cleverness. There is **no single universal "post everywhere" API.**
+| Reason | Detail |
+|---|---|
+| Removes third-party custody | Postiz runs on **our server**; the YouTube OAuth tokens live in our Postiz database, not a vendor's. |
+| One system for scheduling + publishing | Calendar, approval, retries, rate limits, media upload and per-platform adapters already exist and are maintained upstream. |
+| No duplicated code here | The local store no longer pretends to schedule or publish. |
+| Multi-platform later | Postiz ships adapters for 30+ platforms, so adding a second platform is configuration, not a new local adapter. |
+| Public API + webhooks | The handoff uses the documented `/api/public/v1` API; no screen-scraping. |
 
-## Inputs
+### Split of responsibilities
 
-- Approved post objects (Phase 4); platform accounts + OAuth/app approval; media; scheduler choice.
+| Postiz owns | This repo keeps |
+|---|---|
+| Approval, scheduling, publishing, retries, rate limits | RAG retrieval, prompt/agent/skill, eval harness |
+| Platform OAuth apps, token refresh, media upload | Deterministic compliance + citation checks against `chunks.jsonl` |
+| Calendar, team comments, analytics, short links, RSS plugs, AI features | Verified YouTube limits and the draft store/audit log |
+| Post `approved → scheduled → published/failed` state | MoneyPrinterTurbo rendering (`tools/mpt.js`) |
+| | A `draft` handoff (`tools/postiz.js`) and its idempotency marker |
+
+### Handoff contract (verified against the public docs, 2026-12-13)
+
+- Self-hosted base URL: `https://{domain}/api/public/v1`.
+- `POST {base}/upload` (multipart `file`, MIME `video/mp4`) → `{ id, path, status }`.
+- `POST {base}/posts` with `type: "draft"`, `date`, `shortLink: false`, `tags: []` and one
+  `posts[]` item → `[{ postId, integration }]`.
+- `GET {base}/integrations` lists connected channels and their integration ids.
+- Auth header is the API key verbatim: `Authorization: <key>` (no `Bearer`/`Apikey` prefix).
+- YouTube settings: `__type: "youtube"`, `title`, `type` (public/unlisted/private),
+  `selfDeclaredMadeForKids: "no"`, `tags[]`, `made_with_ai: true`.
+- `made_with_ai: true` because the voice is synthetic (Edge TTS); owner rule is to disclose
+  synthetic media. Re-verify if the voice/visual pipeline changes.
+
+**Not verified against a live instance:** the exact behaviour/response shape for
+`type: "draft"` (the OpenAPI schema marks `posts` required only when type is not draft) and
+how Postiz handles a video attached to a draft. The first real push is a trial.
+
+### What was removed from this repo (2026-12-13)
+
+- `tools/publish.js` and `tools/test-publish.js` (Upload-Post client and its tests).
+- Local `approve`, `schedule`, `unschedule` commands and the `scheduled`/`published`/`failed`
+  statuses; `approved_by`, `post_id`, `published_url`, `metrics` columns and `recordPublish()`.
+- `UPLOAD_POST_*` / `BUTEYKO_PUBLISH_ENABLED` environment variables.
+- The local store now stops at `in_review`; `postiz_post_id` is the only handoff field.
+
+The earlier Upload-Post decision remains below as history, marked superseded. It is not the
+current plan.
+
+### What still needs an owner action
+
+1. Set `POSTIZ_API_URL`, `POSTIZ_API_KEY`, `POSTIZ_INTEGRATION_ID` in `.env` (gitignored).
+2. Run `node tools/postiz.js probe` to confirm the channel id.
+3. Create/approve the **YouTube OAuth app inside Postiz** and complete Google's verification;
+   that app, not Upload-Post, now holds the channel.
+4. Re-verify Postiz's current terms, AGPL obligations (running an unmodified instance as a
+   service is distinct from modifying and serving it), and the platform's automated-posting
+   and AI-disclosure rules before the first real publish.
+5. Real B-roll still needs a `PEXELS_API_KEY` or a licensed local library (`tools/mpt.js`).
+
+---
+
 
 ## Steps
 
-### A. Choose distribution approach
-1. **Option A — Scheduler product** (least code): **Buffer / Hootsuite / Later** + API; push approved drafts; it schedules. Keep your own approval upstream.
-2. **Option B — Open-source scheduler** (self-host): **n8n**; or an open-source social scheduler (e.g., **Postiz** — **verify current repo/name**); connect official APIs; keep approval upstream.
-3. **Option C — Own adapters** (most control): one module per platform on **official APIs**; a queue/worker. 
-4. **Option D — Hybrid:** own pipeline → push to scheduler. 
-5. **MCP:** if a social/scheduler **MCP server** exists, wire via OpenCode `mcp.servers`. 
+### A. Choose distribution approach — decided
 
-**Recommendation:** start with **one platform via official API** end-to-end; then choose A/B for multi-platform scale.
+**Chosen: Option B, self-hosted Postiz** (2026-12-13). It owns approval, scheduling,
+publishing and the platform adapters; this repo hands it a draft. The other options are
+kept for history:
+
+1. **Option A — Scheduler product:** Buffer / Hootsuite / Later + API.
+2. **Option B — Open-source scheduler (self-host):** **Postiz** (chosen); n8n is the
+   generic alternative.
+3. **Option C — Own adapters:** one module per platform on official APIs; most control,
+   most maintenance.
+4. **Option D — Hybrid:** own pipeline → push to a scheduler.
+5. **MCP:** Postiz ships an MCP server; not used here because the API handoff is auditable
+   and runs outside the model.
+
+**Note:** one platform end-to-end is still the rule. YouTube Shorts is the only platform
+this repo builds templates for; Postiz's other adapters stay unused until then.
 
 ### B. Platform reality check (verify each platform's *current* docs; policies change; my knowledge has a cutoff)
 
@@ -46,33 +109,46 @@ Publishing is where irreversible, externally-visible actions happen. Reliability
 | **Discord** | **Webhooks** / Bot | Server rules |
 | **Slack** | Web API / webhooks | Workspace scope |
 
-### C. Publishing mechanics
-6. **Media first:** upload media (binary or public URL); many platforms require a reachable URL; Instagram/Threads two-step **create container → publish**; carousels; alt text; captions; video processing wait.
-7. **Idempotency / exactly-once:** `idempotency_key`; store created `post_id`; check existing before retry; **don't double-post**; safe retries with backoff; queue + worker.
-8. **Rate limits:** per-platform + per-account; backoff; jitter; respect `Retry-After`; spread posts; no flooding.
-9. **Errors:** partial per-platform success; mark `failed` with reason; retry vs. give up; **never** retry a non-idempotent create blindly; keep audit log.
-10. **Auth/secrets:** OAuth; token refresh; **store secrets in env/secret manager; never commit**; least privilege; app approval; `{env:...}`.
-11. **Record:** `post_id`, `published_url`, `published_at`, platform response; store `status`.
-12. **Human gate retained:** only publish `status=approved`; per-platform approval; easy **pause/kill switch** + **dry-run** mode.
+### C. Publishing mechanics — owned by Postiz
+
+Postiz implements media upload, idempotency/retries, rate limits, error states, token
+refresh and post-id recording. This repo does **not** rebuild them. What remains local:
+
+6. **Media first:** upload the rendered MP4 as a Postiz draft (`tools/postiz.js`).
+7. **Idempotency / exactly-once:** `postiz_post_id` is stored locally; a pushed post is
+   refused a second time. A retry after an unconfirmed create must be reconciled in Postiz.
+8. **Rate limits / errors / auth:** Postiz owns per-platform limits, token refresh and the
+   `failed` state; secrets live in env vars and Postiz's own configuration.
+9. **Record:** the local store keeps only `postiz_post_id`; `post_id`, `published_url`,
+   `published_at` and metrics live in Postiz.
+10. **Human gate retained:** the local store stops at `in_review`; a human approves and
+    schedules **inside Postiz**. The handoff has a dry run by default and a kill switch.
 
 ### D. Analytics feedback
-13. Pull engagement per post (impressions, likes, replies, shares, clicks, follows, conversions) → store → inform templates + feed learnings back into **RAG/fine-tune dataset** (Phase 6). **Honest metrics; no causation claims from noise.**
+
+Postiz provides analytics. Phase 6 does not rebuild it; if metrics are needed for the eval
+loop, pull them from Postiz's API later. **Honest metrics; no causation claims from noise.**
 
 ## Deliverables
 
-- Distribution layer (scheduler config **or** adapters), per-platform modules, media upload, queue, retry/idempotency, rate-limit handling, audit log, **kill switch + dry-run**, secrets handling, analytics pull + storage. **One platform proven end-to-end first.**
+- A configured self-hosted Postiz instance (approval, scheduling, publishing, analytics).
+- The local handoff: `tools/postiz.js` (upload + draft, dry run, kill switch, idempotency).
+- A local store that stops at `in_review` and records `postiz_post_id`.
+- **One platform proven end-to-end first** (YouTube Shorts).
 
 ## Acceptance criteria
 
-- Approved post publishes exactly once; retry doesn't double-post; `post_id` recorded.
-- Media handled per platform; alt text; public URL where needed.
-- Rate limits + app review + auth respected; secrets not committed.
-- Only `approved` publishes; **dry-run** + kill switch work.
-- **No** platform ToS / AI-disclosure violations in your process.
+- An `in_review` post with a passing check can be handed to Postiz exactly once; a retry
+  cannot create a second Postiz draft.
+- The handoff refuses a draft without a passing check, without a real video file, or with
+  the kill switch off; `--confirm` is required.
+- Secrets stay in `.env`/Postiz config; nothing is committed.
+- Approval and scheduling happen in Postiz; this repo cannot publish on its own.
+- **No** platform ToS / AI-disclosure violations in the process.
 
 ## OpenCode notes
 
-- Call publishing from your app or via **MCP**; keep **model generation** (OpenCode) separate from **side effects** (publishing); human approval outside the model. Re-verify docs. See [`appendix-opencode.md`](appendix-opencode.md), [`appendix-platforms.md`](appendix-platforms.md).
+- Publishing is **Postiz's** job. This repo hands it a draft through `tools/postiz.js`; keep **model generation** (OpenCode) separate from **side effects** (publishing), and keep approval outside the model (in Postiz). Postiz also ships an MCP server, which this project does not use because the API handoff is auditable and runs outside the model. Re-verify docs. See [`appendix-opencode.md`](appendix-opencode.md), [`appendix-platforms.md`](appendix-platforms.md).
 
 ## Compliance notes
 
@@ -84,7 +160,12 @@ Phase 6 — Automate + learn ([`phase-6-automate-learn.md`](phase-6-automate-lea
 
 ---
 
-## Media + publishing toolchain (owner decision, 2026-12-12)
+## Media + publishing toolchain (owner decision, 2026-12-12) — **SUPERSEDED**
+
+> **Superseded 2026-12-13:** the publishing half (Upload-Post) was removed in favour of
+> self-hosted Postiz; see the decision section at the top. The **MoneyPrinterTurbo** render
+> half still stands. `tools/publish.js` and `tools/test-publish.js` no longer exist; the
+> `UPLOAD_POST_*` environment variables are gone. The text below is kept as history.
 
 **Decision:** use **MoneyPrinterTurbo** (MIT) to render Shorts, and **Upload-Post** for
 publishing. This supersedes the 2026-12-07 "paid AI media only, local assembly dropped"
@@ -146,8 +227,9 @@ found by running it, not by reading the docs. The upstream package also ships an
 console script now (`pip install mpt`); the clone + `uv sync` route was used instead so the
 version stays pinned by `uv.lock`.
 
-**Not done, and not claimed:** no Pexels key, no Upload-Post account, and no real upload has
-ever run. The response shape of `results` is therefore still unverified.
+**Not done, and not claimed:** no Pexels key, no Postiz credentials and no real publish has
+ever run. The render output was verified by the local test render below; the Postiz handoff
+response shape is still unverified against a live instance.
 
 ### First render (2026-12-13) — test fixture only
 
@@ -165,6 +247,6 @@ its ffprobe output are the evidence, not that wrapper code.)
 
 **Not publishable, and nothing was published.** The only material was a gradient placeholder
 generated with ffmpeg as a render fixture. Real B-roll needs `PEXELS_API_KEY` or a licensed
-local library. `short-20261207-air-hunger` still has `media.url_or_path: null`, so its publish
-preflight still fails `no_media` — deliberately.
+local library. `short-20261207-air-hunger` still has `media.url_or_path: null`, so its Postiz
+handoff preflight still fails `no_media` — deliberately.
 

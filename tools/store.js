@@ -5,12 +5,18 @@
 // its one-off ExperimentalWarning is silenced so CLI output stays readable. Set
 // BUTEYKO_KEEP_WARNINGS=1 if you want to see it.
 //
-// SCOPE: this stores and guards drafts. It does NOT publish, call a model, or touch
-// any platform API. Phase 5 reads `status = 'approved'` records from here.
+// SCOPE: this stores and guards drafts up to `in_review`. It does NOT approve,
+// schedule, publish, call a model, or touch any platform API. Approval and
+// scheduling happen inside Postiz; tools/postiz.js hands an `in_review` post over.
 //
 // Layout:
 //   posts      one row per post object, JSON columns for arrays/objects
 //   audit_log  every create/edit/check/status change, with actor + timestamp
+//
+// Schema version 2 (2026-12-13) drops the local approval/scheduling/publishing
+// columns (`approved_by`, `post_id`, `published_url`, `metrics`) and adds
+// `postiz_post_id`. Older databases are rebuilt in place; legacy statuses map to
+// `in_review` because nothing was ever published.
 
 if (!process.env.BUTEYKO_KEEP_WARNINGS) process.removeAllListeners('warning');
 
@@ -26,6 +32,7 @@ const {
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_DB = path.join(ROOT, 'data', 'store', 'posts.db');
+const SCHEMA_VERSION = 2;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS posts (
@@ -45,11 +52,8 @@ CREATE TABLE IF NOT EXISTS posts (
   ai_disclosure INTEGER NOT NULL DEFAULT 1,
   disclosure_text TEXT,
   scheduled_at TEXT,
-  status TEXT NOT NULL CHECK (status IN ('draft','in_review','approved','scheduled','published','failed')),
-  approved_by TEXT,
-  post_id TEXT,
-  published_url TEXT,
-  metrics TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL CHECK (status IN ('draft','in_review')),
+  postiz_post_id TEXT,
   checks TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
@@ -69,6 +73,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 CREATE INDEX IF NOT EXISTS idx_audit_post ON audit_log(post_id, seq);
 `;
+
+const POST_COLUMNS = [
+  'id', 'idempotency_key', 'platform', 'account_id', 'title', 'description', 'body',
+  'thread_parts', 'media', 'hashtags', 'cta', 'link', 'source_refs', 'ai_disclosure',
+  'disclosure_text', 'scheduled_at', 'status', 'postiz_post_id', 'checks',
+  'created_at', 'updated_at',
+];
 
 class StoreError extends Error {
   constructor(message) {
@@ -114,11 +125,108 @@ function rowToPost(row) {
     disclosure_text: row.disclosure_text,
     scheduled_at: row.scheduled_at,
     status: row.status,
-    approved_by: row.approved_by,
-    post_id: row.post_id,
-    published_url: row.published_url,
-    metrics: fromJson(row.metrics, {}),
+    postiz_post_id: row.postiz_post_id,
   };
+}
+
+// Rebuild an older `posts` table into the current shape. SQLite cannot drop a column
+// or relax a CHECK in place, so this creates a new table, copies what still exists,
+// and remaps legacy statuses. `audit_log` is left alone: its rows are historical.
+function migrate(db) {
+  const versionRow = db.prepare('PRAGMA user_version').get();
+  if (Number(versionRow.user_version) >= SCHEMA_VERSION) return;
+
+  let columns = new Set(db.prepare('PRAGMA table_info(posts)').all().map((row) => row.name));
+  for (const [name, type] of [
+    ['title', 'TEXT'],
+    ['description', 'TEXT'],
+  ]) {
+    if (!columns.has(name)) {
+      db.exec(`ALTER TABLE posts ADD COLUMN ${name} ${type}`);
+    }
+  }
+  columns = new Set(db.prepare('PRAGMA table_info(posts)').all().map((row) => row.name));
+
+  const hasLegacyColumns = ['approved_by', 'post_id', 'published_url', 'metrics']
+    .some((name) => columns.has(name));
+  const hasLegacyStatus = Number(
+    db.prepare("SELECT COUNT(*) AS n FROM posts WHERE status NOT IN ('draft','in_review')").get().n,
+  ) > 0;
+
+  if (!hasLegacyColumns && !hasLegacyStatus) {
+    db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+    return;
+  }
+
+  const column = (name, fallback = 'NULL') => (columns.has(name) ? name : fallback);
+
+  db.exec('PRAGMA foreign_keys = OFF');
+  db.exec('BEGIN');
+  try {
+    db.exec(`
+      CREATE TABLE posts_migrated (
+        id TEXT PRIMARY KEY,
+        idempotency_key TEXT NOT NULL UNIQUE,
+        platform TEXT NOT NULL,
+        account_id TEXT,
+        title TEXT,
+        description TEXT,
+        body TEXT NOT NULL,
+        thread_parts TEXT NOT NULL DEFAULT '[]',
+        media TEXT NOT NULL DEFAULT '[]',
+        hashtags TEXT NOT NULL DEFAULT '[]',
+        cta TEXT,
+        link TEXT,
+        source_refs TEXT NOT NULL DEFAULT '[]',
+        ai_disclosure INTEGER NOT NULL DEFAULT 1,
+        disclosure_text TEXT,
+        scheduled_at TEXT,
+        status TEXT NOT NULL CHECK (status IN ('draft','in_review')),
+        postiz_post_id TEXT,
+        checks TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+    db.exec(`
+      INSERT INTO posts_migrated (${POST_COLUMNS.join(', ')})
+      SELECT
+        ${column('id')},
+        ${column('idempotency_key')},
+        ${column('platform')},
+        ${column('account_id')},
+        ${column('title')},
+        ${column('description')},
+        ${column('body')},
+        ${column('thread_parts', "'[]'")},
+        ${column('media', "'[]'")},
+        ${column('hashtags', "'[]'")},
+        ${column('cta')},
+        ${column('link')},
+        ${column('source_refs', "'[]'")},
+        ${column('ai_disclosure', '1')},
+        ${column('disclosure_text')},
+        ${column('scheduled_at')},
+        CASE WHEN status IN ('draft','in_review') THEN status ELSE 'in_review' END,
+        ${column('postiz_post_id')},
+        ${column('checks')},
+        ${column('created_at', "datetime('now')")},
+        ${column('updated_at', "datetime('now')")}
+      FROM posts;
+    `);
+    db.exec('DROP TABLE posts');
+    db.exec('ALTER TABLE posts_migrated RENAME TO posts');
+    db.exec('CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status)');
+    db.exec('CREATE INDEX IF NOT EXISTS idx_posts_platform ON posts(platform)');
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
+  }
+
+  db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 }
 
 function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
@@ -130,15 +238,7 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
   db.exec('PRAGMA foreign_keys = ON;');
   if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
-
-  // Older scaffold DBs predate these columns; add them in place rather than dropping data.
-  const columns = new Set(db.prepare('PRAGMA table_info(posts)').all().map((row) => row.name));
-  for (const [name, type] of [
-    ['title', 'TEXT'],
-    ['description', 'TEXT'],
-  ]) {
-    if (!columns.has(name)) db.exec(`ALTER TABLE posts ADD COLUMN ${name} ${type}`);
-  }
+  migrate(db);
 
   function audit(postId, action, fromStatus, toStatus, actor, note, at) {
     db.prepare(
@@ -207,9 +307,8 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
         `INSERT INTO posts (
            id, idempotency_key, platform, account_id, title, description, body, thread_parts,
            media, hashtags, cta, link, source_refs, ai_disclosure, disclosure_text,
-           scheduled_at, status, approved_by, post_id, published_url, metrics, checks,
-           created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           scheduled_at, status, postiz_post_id, checks, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         post.id,
         post.idempotency_key,
@@ -228,10 +327,7 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
         post.disclosure_text,
         post.scheduled_at,
         post.status,
-        post.approved_by,
-        post.post_id,
-        post.published_url,
-        toJson(post.metrics),
+        post.postiz_post_id,
         null,
         ts,
         ts,
@@ -246,14 +342,15 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     return { post: getPost(post.id), created: true };
   }
 
-  // Edits are allowed only before approval. Any edit clears the stored check result,
-  // so the post must be re-checked before it can be approved.
+  // Edits are allowed while a post is still local. Any edit clears the stored check
+  // result and drops the Postiz marker, so a changed draft must be re-checked and
+  // re-pushed.
   function updatePost(id, patch, { actor = 'human' } = {}) {
     const current = getPost(id);
     if (!current) throw new StoreError(`no post with id "${id}"`);
-    if (!['draft', 'in_review'].includes(current.status)) {
+    if (current.postiz_post_id) {
       throw new StoreError(
-        `cannot edit a post in status "${current.status}"; send it back for review first`,
+        `"${id}" is already a Postiz draft (${current.postiz_post_id}); edit it in Postiz instead`,
       );
     }
     const unknown = Object.keys(patch).filter((key) => !EDITABLE_FIELDS.has(key));
@@ -321,7 +418,8 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     return checks;
   }
 
-  function transition(id, to, { actor, note = null, scheduledAt } = {}) {
+  // draft <-> in_review only. Approval and scheduling happen in Postiz.
+  function transition(id, to, { actor, note = null } = {}) {
     const current = getPost(id);
     if (!current) throw new StoreError(`no post with id "${id}"`);
     if (!STATUSES.includes(to)) throw new StoreError(`unknown status "${to}"`);
@@ -336,39 +434,10 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     const actorName = String(actor || '').trim();
     if (!actorName) throw new StoreError('an actor is required for every status change');
 
-    if (to === 'approved') {
-      const checks = getChecks(id);
-      if (!checks || checks.ok !== true) {
-        throw new StoreError(
-          'refusing to approve: no passing compliance check on record; run `node tools/pipeline.js check <id>` first',
-        );
-      }
-      if (!Array.isArray(current.source_refs) || current.source_refs.length === 0) {
-        throw new StoreError('refusing to approve: the draft has no source_refs');
-      }
-    }
-
-    let approvedBy = current.approved_by;
-    if (to === 'approved') approvedBy = actorName;
-    if (to === 'in_review' || to === 'draft') approvedBy = null;
-
-    let scheduledAtValue = current.scheduled_at;
-    if (to === 'scheduled') {
-      const at = scheduledAt !== undefined ? scheduledAt : current.scheduled_at;
-      if (!at || Number.isNaN(Date.parse(at))) {
-        throw new StoreError('scheduling requires a valid --at date-time, e.g. 2026-12-10T09:00');
-      }
-      scheduledAtValue = new Date(at).toISOString();
-    } else if (scheduledAt !== undefined) {
-      scheduledAtValue = scheduledAt ? new Date(scheduledAt).toISOString() : null;
-    }
-
     const ts = nowIso();
     db.exec('BEGIN');
     try {
-      db.prepare(
-        'UPDATE posts SET status = ?, approved_by = ?, scheduled_at = ?, updated_at = ? WHERE id = ?',
-      ).run(to, approvedBy, scheduledAtValue, ts, id);
+      db.prepare('UPDATE posts SET status = ?, updated_at = ? WHERE id = ?').run(to, ts, id);
       audit(id, 'transition', current.status, to, actorName, note, ts);
       db.exec('COMMIT');
     } catch (error) {
@@ -378,28 +447,52 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     return getPost(id);
   }
 
-  // Phase 5: record the outcome of one real publish attempt. Only a scheduled post
-  // can be published or marked failed, so the human gate and compliance check stay
-  // upstream of this call.
-  function recordPublish(id, { ok, postId = null, url = null, note = null } = {}, { actor = 'publisher' } = {}) {
+  // Phase 5: record that Postiz accepted this post as a draft. Only an in-review post
+  // with a passing check and sources may be handed off, and only once. The status
+  // stays `in_review`; Postiz owns everything after this point.
+  function recordPush(id, { postizPostId, note = null } = {}, { actor = 'publisher' } = {}) {
     const current = getPost(id);
     if (!current) throw new StoreError(`no post with id "${id}"`);
-    if (current.status !== 'scheduled') {
+    if (current.status !== 'in_review') {
       throw new StoreError(
-        `cannot record a publish for "${id}" in status "${current.status}"; only scheduled posts publish`,
+        `cannot hand off "${id}" in status "${current.status}"; only an in-review post can be pushed`,
       );
     }
+    if (current.postiz_post_id) {
+      throw new StoreError(`"${id}" was already pushed to Postiz as ${current.postiz_post_id}`);
+    }
+    if (!postizPostId) throw new StoreError('a Postiz post id is required to record a push');
+
+    const checks = getChecks(id);
+    if (!checks || checks.ok !== true) {
+      throw new StoreError(
+        'refusing to push: no passing compliance check on record; run `node tools/pipeline.js check <id>` first',
+      );
+    }
+    if (!Array.isArray(current.source_refs) || current.source_refs.length === 0) {
+      throw new StoreError('refusing to push: the draft has no source_refs');
+    }
+
     const actorName = String(actor || '').trim();
-    if (!actorName) throw new StoreError('an actor is required to record a publish');
+    if (!actorName) throw new StoreError('an actor is required to record a push');
 
     const ts = nowIso();
-    const to = ok ? 'published' : 'failed';
     db.exec('BEGIN');
     try {
-      db.prepare(
-        'UPDATE posts SET status = ?, post_id = ?, published_url = ?, updated_at = ? WHERE id = ?',
-      ).run(to, postId, url, ts, id);
-      audit(id, ok ? 'published' : 'publish-failed', current.status, to, actorName, note, ts);
+      db.prepare('UPDATE posts SET postiz_post_id = ?, updated_at = ? WHERE id = ?').run(
+        postizPostId,
+        ts,
+        id,
+      );
+      audit(
+        id,
+        'pushed',
+        current.status,
+        current.status,
+        actorName,
+        note || `created in Postiz as ${postizPostId}`,
+        ts,
+      );
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
@@ -427,6 +520,7 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
   return {
     dbPath,
     db,
+    schemaVersion: SCHEMA_VERSION,
     createPost,
     getPost,
     getChecks,
@@ -434,7 +528,7 @@ function createStore(dbPath = process.env.BUTEYKO_DB || DEFAULT_DB) {
     updatePost,
     recordChecks,
     transition,
-    recordPublish,
+    recordPush,
     auditFor,
     stats,
     close: () => db.close(),
@@ -446,5 +540,6 @@ module.exports = {
   StoreError,
   DEFAULT_DB,
   ROOT,
+  SCHEMA_VERSION,
   POST_FIELDS,
 };

@@ -5,26 +5,27 @@
 // docs/phase-4-content-pipeline.md and
 // .opencode/skills/draft-youtube-short/references/output-schema.md.
 //
+// Approval, scheduling and publishing are NOT here any more. They belong to Postiz
+// (self-hosted); this store stops at `in_review`. See docs/phase-5-distribution.md.
+//
 // Changing the post shape means changing this file AND the two docs above.
 
 const DISCLAIMER = 'For education only — not medical advice.';
 const AI_DISCLOSURE =
   'Made with AI assistance and reviewed by a human. For education only — not medical advice.';
 
-const STATUSES = ['draft', 'in_review', 'approved', 'scheduled', 'published', 'failed'];
+// Local statuses only. Postiz owns `approved`, `scheduled`, `published` and `failed`.
+const STATUSES = ['draft', 'in_review'];
 
-// Only these moves are legal. Publishing itself is Phase 5; `published` is here so a
-// distribution adapter can record the real result and this store can audit it.
+// `submit` sends a draft for review; `send-back` reopens it. Nothing else moves here.
 const TRANSITIONS = {
   draft: ['in_review'],
-  in_review: ['draft', 'approved'],
-  approved: ['in_review', 'scheduled'],
-  scheduled: ['approved', 'published', 'failed'],
-  published: [],
-  failed: ['approved', 'scheduled'],
+  in_review: ['draft'],
 };
 
 // The fixed post-object shape. Unknown keys are rejected rather than silently kept.
+// `scheduled_at` is a proposed date handed to Postiz with the draft; it is not a
+// local schedule. `postiz_post_id` is the idempotency marker for the handoff.
 const POST_FIELDS = [
   'id',
   'idempotency_key',
@@ -43,10 +44,7 @@ const POST_FIELDS = [
   'disclosure_text',
   'scheduled_at',
   'status',
-  'approved_by',
-  'post_id',
-  'published_url',
-  'metrics',
+  'postiz_post_id',
 ];
 
 // Fields a human may change through `pipeline update`. Status is changed only by
@@ -69,8 +67,8 @@ const EDITABLE_FIELDS = new Set([
 
 const MEDIA_TYPES = ['image', 'video'];
 
-// Phase 5 starts with YouTube Shorts. Add platforms only when their adapter and
-// template exist; do not imply support that is not built.
+// Phase 5 starts with YouTube Shorts. Add platforms only when their template exists;
+// Postiz supports more, but this project does not claim them until they are built.
 const SUPPORTED_PLATFORMS = ['youtube'];
 
 const DEFAULTS = {
@@ -87,10 +85,7 @@ const DEFAULTS = {
   disclosure_text: null,
   scheduled_at: null,
   status: 'draft',
-  approved_by: null,
-  post_id: null,
-  published_url: null,
-  metrics: {},
+  postiz_post_id: null,
 };
 
 // Fill optional fields with schema defaults; required fields are left alone so the

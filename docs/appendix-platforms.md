@@ -50,6 +50,9 @@ only** (owner, 2026-12-07): no brand-side cap.
 
 ## Publishing mechanics
 
+> **Project note (2026-12-13):** these mechanics are **implemented by self-hosted Postiz**, not
+> by this repo. Kept here as platform reference; `docs/phase-5-distribution.md` records the split.
+
 - **Media first** (binary or **public URL**); Instagram/Threads **two-step create container → publish**; carousels; **alt text**; captions; video **processing wait**; thumbnails; synthetic-media labeling.
 - **Idempotency / exactly-once:** `idempotency_key`; store `post_id`; check before retry; safe retries + backoff; queue + worker; **no double-post**.
 - **Rate limits:** per platform/account; backoff; jitter; `Retry-After`; spread; no flooding; per-platform cooldowns.

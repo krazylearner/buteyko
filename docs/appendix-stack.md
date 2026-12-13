@@ -9,10 +9,10 @@
 - **Data + RAG:** **Postgres + pgvector** (prod) **or** **SQLite + Chroma/LanceDB/Qdrant** (local); local embeddings **or** OpenCode **embeddings**; chunking + citations. 
 - **Model serving (if fine-tuned):** **Ollama** (GGUF; native Windows) **or** **vLLM** (OpenAI-compatible; WSL2/Linux); fine-tune via **Unsloth / Axolotl / LLaMA-Factory / HF TRL+PEFT** (**WSL2** on Windows); cloud GPU or hosted tuning fallback. 
 - **Queue + storage:** **Postgres/SQLite** + worker; or **n8n**. 
-- **Distribution:** **n8n** **or** open-source scheduler (**Postiz**, verify) **or** **Buffer**/**Hootsuite**/**Later** **or** own per-platform adapters on **official APIs**; **MCP** if available. 
-- **Media:** **FFmpeg**; local **Stable Diffusion/Flux** or image API; TTS; AI video API; captions; alt text. 
-- **Approval + audit:** human queue + log; **dry-run** + kill switch. 
-- **Scheduling:** **cron** / n8n **or** **OpenCode automations** in this harness. 
+- **Distribution (chosen 2026-12-13):** **self-hosted Postiz** (AGPL-3.0) — owns approval, scheduling, publishing, retries, rate limits and the platform adapters. This repo talks to its public API (`/api/public/v1`) and creates a **draft**. Alternatives kept for context: Buffer/Hootsuite/Later, n8n, own adapters on official APIs, MCP. 
+- **Media:** **MoneyPrinterTurbo** (MIT, renders Shorts) + **FFmpeg**; `PEXELS_API_KEY` or a licensed local library for B-roll; TTS; captions; alt text. 
+- **Approval + audit:** human approval **inside Postiz**; local audit log for drafts; **dry-run** + kill switch on the handoff. 
+- **Scheduling:** **Postiz** owns the publishing calendar; **cron** / **OpenCode automations** may only produce/check drafts and create Postiz drafts. 
 - **Secrets:** env + secret manager; `{env:...}`; never commit. 
 
 ## Layer map (Phase-aligned)

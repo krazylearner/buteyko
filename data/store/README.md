@@ -18,15 +18,16 @@ test fixture, not an approved or published post.
 
 - **SQLite store** via Node's built-in `node:sqlite` — no npm dependencies, no network.
   Both `posts` and `audit_log` live in one file (`data/store/posts.db`).
-- **Status machine:** `draft → in_review → approved → scheduled → published / failed`,
-  with only documented moves allowed.
-- **Approval guard:** a post cannot become `approved` unless a passing compliance check
-  is on record and it has `source_refs`. Every status change requires an actor
-  (`--by "Name"`), and every change is written to `audit_log`.
+- **Status machine:** `draft ↔ in_review` only, with only documented moves allowed.
+  **Approval, scheduling and publishing are not here** — Postiz owns them
+  (`docs/phase-5-distribution.md`).
+- **Handoff guard:** a post can only be handed to Postiz with `store.recordPush()` when it
+  is `in_review`, has a passing compliance check on record, has `source_refs`, and has not
+  been pushed before. The Postiz post id is stored as `postiz_post_id` (idempotency).
 - **Idempotency:** `idempotency_key` is unique; re-ingesting the same draft returns the
   existing post instead of creating a duplicate.
-- **Edits reset checks:** `update` is allowed only before approval and clears the stored
-  check result, so a changed draft must be re-checked before approval.
+- **Edits reset checks:** `update` is allowed only before the Postiz handoff, clears the
+  stored check result, and refuses once `postiz_post_id` is set.
 - **Citation provenance checks:** every `source_refs[].chunk_id` must exist in
   `data/rag/chunks.jsonl` and its `url_or_path` must equal that chunk's `source_ref`
   exactly. Inline `data/raw/...#page=N` references in the body must be declared in
@@ -42,20 +43,25 @@ test fixture, not an approved or published post.
 
 ## What is deliberately not here
 
-- **No publishing** and no platform API calls. Phase 5 reads `status = 'approved'` rows.
+- **No approval, scheduling or publishing.** Postiz (self-hosted) approves, schedules and
+  publishes; `tools/postiz.js` creates a Postiz draft and nothing else.
 - **No model calls.** Drafting stays with the `content-writer` agent.
-- **No media generation/upload.**
-- **No scheduling worker.** `scheduled_at` is recorded; nothing fires.
+- **No media generation.** `tools/mpt.js` renders; Postiz does not render.
+- **No scheduler worker.** `scheduled_at` is a proposed date passed to Postiz; nothing fires it.
 - **No media-file checks.** Text limits and the documented Short duration/aspect are enforced from
-  `data/platforms/youtube.json`; file size, codec and resolution need a real video and belong to
-  Phase 5 upload preflight.
+  `data/platforms/youtube.json`; file size, codec and resolution belong to the Postiz upload
+  preflight (`tools/postiz.js` checks existence and non-empty only).
 - **No quality score.** Compliance checks cover structure, citations, disclosure, platform limits
   and a short forbidden-phrase list. Factual/medical correctness, tone and claim accuracy are
-  not judged — a human still reviews before approval.
+  not judged — a human reviews in Postiz.
 
 `node:sqlite` is experimental on Node 22; the CLI silences its one-off warning. Set
 `BUTEYKO_KEEP_WARNINGS=1` to see it. The pipeline needs **Node >= 22.13** (`node:sqlite`
 without the old `--experimental-sqlite` flag); `package.json` now declares that.
+
+Schema version 2 (2026-12-13) dropped `approved_by`, `post_id`, `published_url` and `metrics`,
+added `postiz_post_id`, and reduced the statuses to `draft`/`in_review`. An older database is
+rebuilt in place on open; legacy statuses map to `in_review` because nothing was ever published.
 
 ## Commands
 
@@ -67,10 +73,7 @@ node tools/pipeline.js show <id> [--json]
 node tools/pipeline.js update <id> --file <patch.json>
 node tools/pipeline.js check <id>
 node tools/pipeline.js submit <id> --by "Name"
-node tools/pipeline.js approve <id> --by "Name"
 node tools/pipeline.js send-back <id> --by "Name"
-node tools/pipeline.js schedule <id> --at "2026-12-10T09:00" --by "Name"
-node tools/pipeline.js unschedule <id> --by "Name"
 node tools/pipeline.js stats
 node tools/pipeline.js audit <id>
 ```
@@ -80,9 +83,10 @@ Set `BUTEYKO_DB` to use a different database file.
 ## Tests
 
 ```
-node tools/test-pipeline.js
+node tools/test-pipeline.js     # 33 checks: store, status machine, migration, compliance
+node tools/test-postiz.js       # 23 checks: handoff payload, guards, idempotency
+node tools/test-mpt.js          # 8 checks: render command and runner
 ```
 
-Runs against an in-memory DB and the real chunk corpus: 31 checks covering the status
-machine, approval guard, idempotency, edit-resets-check, audit log, in-place schema
-migration, the compliance rules and the verified YouTube limits. It never touches `posts.db`.
+All three run against an in-memory DB (or a temporary file for migration) and the real chunk
+corpus. They never touch `posts.db` and never call the network.

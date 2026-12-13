@@ -4,18 +4,16 @@
 //   ingest    validate one agent-produced JSON draft and store it as status=draft
 //   list      list stored posts
 //   show      show one post, its compliance result and audit trail
-//   update    edit a draft/in-review post (clears its check result)
+//   update    edit a local post (clears its check result)
 //   check     re-run deterministic compliance checks and record them
-//   submit    draft -> in_review
-//   approve   in_review -> approved (requires a passing check and --by)
-//   send-back in_review/approved -> draft/in_review (reopen for edits)
-//   schedule  approved -> scheduled (requires --at)
-//   unschedule scheduled -> approved
+//   submit    draft -> in_review (ready to hand to Postiz)
+//   send-back in_review -> draft (reopen for edits)
 //   stats     counts by status
 //   audit     full audit trail for one post
 //
 // NOT here: drafting (the `content-writer` agent does that), media generation,
-// publishing, scheduling workers. Nothing in this file contacts a platform or model.
+// approval, scheduling or publishing. Those are Postiz's job; tools/postiz.js only
+// creates a Postiz draft. Nothing in this file contacts a platform or model.
 //
 // Usage: node tools/pipeline.js <command> [options]   (see --help)
 
@@ -32,7 +30,7 @@ const BRIEFS_DIR = path.join(ROOT, 'data', 'briefs');
 const argv = process.argv.slice(2);
 
 function usage() {
-  console.log(`Phase 4 pipeline scaffold — drafts only, nothing is published.
+  console.log(`Phase 4 pipeline scaffold — drafts and review only; Postiz approves and publishes.
 
   brief    --topic "..." [--angle "..."] [--notes "..."] [--no-retrieve] [--force]
   ingest   <draft.json | -> [--actor NAME]
@@ -41,14 +39,12 @@ function usage() {
   update   <id> --file <patch.json> [--actor NAME]
   check    <id> [--actor NAME]
   submit   <id> --by NAME
-  approve  <id> --by NAME [--note "..."]
   send-back <id> --by NAME [--note "..."]
-  schedule <id> --at "2026-12-10T09:00" --by NAME [--note "..."]
-  unschedule <id> --by NAME
   stats
   audit    <id>
 
-Status flow: draft -> in_review -> approved -> scheduled -> published/failed
+Status flow: draft -> in_review. Approval, scheduling and publishing happen in Postiz.
+Hand off with: node tools/postiz.js push <id>
 Exit codes: 0 ok, 1 error. Set BUTEYKO_DB to override data/store/posts.db.`);
 }
 
@@ -179,7 +175,7 @@ ${limitLine('Hashtags (max, platform only)', max('hashtags_max'))}
 ${limitLine('Video (max seconds, square/vertical)', max('shorts_duration_seconds_max'))}
 - **Script (body):** spoken 30–60 s; not a YouTube character-limited field.
 - **Required lines:** "${'For education only — not medical advice.'}" in the body and description; AI disclosure in disclosure_text.
-- **Scheduled at:** null (the human sets this at approval time).
+- **Scheduled at:** null (a proposed date; the real time is set in Postiz).
 - **Owner notes:** ${typeof notes === 'string' ? notes : '—'}
 
 ## Retrieved context (BM25 lexical baseline — not semantic)
@@ -238,8 +234,8 @@ function commandShow() {
   console.log(`status          ${post.status}`);
   console.log(`platform        ${post.platform}`);
   console.log(`idempotency_key ${post.idempotency_key}`);
-  console.log(`approved_by     ${post.approved_by || '—'}`);
-  console.log(`scheduled_at    ${post.scheduled_at || '—'}`);
+  console.log(`postiz_post_id  ${post.postiz_post_id || '—'}`);
+  console.log(`scheduled_at    ${post.scheduled_at || '— (proposed date; Postiz sets the real one)'}`);
   console.log(`title           ${post.title ? `${[...post.title].length} chars — ${post.title}` : '—'}`);
   console.log(`description     ${post.description ? `${[...post.description].length} chars` : '—'}`);
   console.log(`sources         ${post.source_refs.map((ref) => ref.chunk_id).join(', ') || '—'}`);
@@ -262,7 +258,7 @@ function commandUpdate() {
   const store = createStore();
   const post = store.updatePost(id, patch, { actor: flag('actor') || 'human' });
   store.close();
-  console.log(`Updated ${post.id}. Compliance result cleared — run \`node tools/pipeline.js check ${post.id}\` before approval.`);
+  console.log(`Updated ${post.id}. Compliance result cleared — run \`node tools/pipeline.js check ${post.id}\` again.`);
 }
 
 function commandCheck() {
@@ -287,26 +283,16 @@ function commandTransition() {
   if (!current) throw new Error(`no post with id "${id}"`);
 
   let to;
-  const extras = {};
   if (argv[0] === 'submit') to = 'in_review';
-  else if (argv[0] === 'approve') to = 'approved';
-  else if (argv[0] === 'send-back') to = current.status === 'approved' ? 'in_review' : 'draft';
-  else if (argv[0] === 'schedule') to = 'scheduled';
-  else if (argv[0] === 'unschedule') to = 'approved';
-
-  if (to === 'scheduled') {
-    const at = flag('at');
-    if (typeof at !== 'string') throw new Error('schedule requires --at "YYYY-MM-DDTHH:mm"');
-    extras.scheduledAt = at;
-  }
-  if (to === 'approved' && argv[0] === 'unschedule') extras.scheduledAt = null;
+  else if (argv[0] === 'send-back') to = 'draft';
 
   const note = typeof flag('note') === 'string' ? flag('note') : null;
-  const post = store.transition(id, to, { actor: actorOrThrow('by'), note, ...extras });
+  const post = store.transition(id, to, { actor: actorOrThrow('by'), note });
   store.close();
-  console.log(`${post.id}: ${current.status} → ${post.status} (by ${post.approved_by || flag('by')})`);
-  if (to === 'scheduled') console.log(`scheduled_at ${post.scheduled_at}`);
-  if (to === 'approved') console.log('Approved. Nothing publishes from here yet — Phase 5 adapter is not built.');
+  console.log(`${post.id}: ${current.status} → ${post.status} (by ${flag('by')})`);
+  if (to === 'in_review') {
+    console.log('Ready to hand off: node tools/postiz.js plan <id>, then push. Approval and scheduling stay in Postiz.');
+  }
 }
 
 function commandStats() {
@@ -347,10 +333,7 @@ function main() {
     update: commandUpdate,
     check: commandCheck,
     submit: commandTransition,
-    approve: commandTransition,
     'send-back': commandTransition,
-    schedule: commandTransition,
-    unschedule: commandTransition,
     stats: commandStats,
     audit: commandAudit,
   };

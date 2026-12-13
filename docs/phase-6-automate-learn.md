@@ -19,6 +19,11 @@ Value comes from a reliable loop, not a one-off. Automation amplifies both good 
 ## Steps
 
 ### A. Scheduling
+
+> **Project note (2026-12-13):** the publishing calendar is **Postiz**. Automation in this repo
+> may draft, check and create a Postiz **draft**, but it must not approve, schedule or publish.
+> Postiz owns cadence, rate limits and time zones.
+
 1. **Cron** / scheduler / **n8n**; or **OpenCode automations** in this harness (at / every / cron / event) to run a prompt or code unattended. Schedule e.g. "draft today's posts → notify for approval"; **approval still human**; **not** auto-publish unless explicitly allowed + safe. **Idempotency**; don't duplicate on re-run. 
 2. Respect platform **cadence + rate limits** + quiet hours; per-platform scheduling; timezone correctness. 
 

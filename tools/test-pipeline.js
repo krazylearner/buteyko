@@ -94,6 +94,13 @@ test('unknown top-level keys are rejected', () => {
   assert.ok(hasError(checks, 'unknown_keys'), JSON.stringify(checks.errors));
 });
 
+test('removed local approval/publish fields are rejected', () => {
+  const checks = tampered((post) => {
+    post.approved_by = 'someone';
+  });
+  assert.ok(hasError(checks, 'unknown_keys'), JSON.stringify(checks.errors));
+});
+
 test('API-key-looking text is rejected', () => {
   const checks = tampered((post) => {
     post.body += `\nkey sk-${'a'.repeat(24)}`;
@@ -108,16 +115,18 @@ test('medication-stop advice is rejected', () => {
   assert.ok(hasError(checks, 'stop_medication'), JSON.stringify(checks.errors));
 });
 
-test('ingest mode rejects a non-draft', () => {
+test('ingest mode rejects a non-draft or a pushed post', () => {
   const ingestChecks = checkPost(clone(fixture), { requireDraft: true });
   assert.ok(ingestChecks.ok, JSON.stringify(ingestChecks.errors));
 
   const bad = clone(fixture);
-  bad.status = 'approved';
-  bad.approved_by = 'someone';
-  const checks = checkPost(bad, { requireDraft: true });
-  assert.ok(hasError(checks, 'not_a_draft'));
-  assert.ok(hasError(checks, 'already_approved'));
+  bad.status = 'in_review';
+  const notDraft = checkPost(bad, { requireDraft: true });
+  assert.ok(hasError(notDraft, 'not_a_draft'));
+
+  const pushed = clone(fixture);
+  pushed.postiz_post_id = 'post-1';
+  assert.ok(hasError(checkPost(pushed, { requireDraft: true }), 'already_pushed'));
 });
 
 test('missing title or description is rejected for YouTube', () => {
@@ -211,7 +220,7 @@ test('store creates a draft and replays idempotently', () => {
   const first = store.createPost(fixture, { actor: 'test' });
   assert.strictEqual(first.created, true);
   assert.strictEqual(first.post.status, 'draft');
-  assert.strictEqual(first.post.approved_by, null);
+  assert.strictEqual(first.post.postiz_post_id, null);
 
   const replay = store.createPost(fixture, { actor: 'test' });
   assert.strictEqual(replay.created, false);
@@ -230,76 +239,76 @@ test('a reused id with a new idempotency key is rejected', () => {
   store.close();
 });
 
-test('approval is blocked until a passing check is recorded', () => {
+test('submit and send-back move only between draft and in_review', () => {
+  const store = createStore(':memory:');
+  store.createPost(fixture, { actor: 'test' });
+  const submitted = store.transition(fixture.id, 'in_review', { actor: 'owner' });
+  assert.strictEqual(submitted.status, 'in_review');
+  const reopened = store.transition(fixture.id, 'draft', { actor: 'owner' });
+  assert.strictEqual(reopened.status, 'draft');
+  store.close();
+});
+
+test('legacy local statuses are gone', () => {
+  const store = createStore(':memory:');
+  store.createPost(fixture, { actor: 'test' });
+  for (const legacy of ['approved', 'scheduled', 'published', 'failed']) {
+    assert.throws(
+      () => store.transition(fixture.id, legacy, { actor: 'owner' }),
+      /unknown status/,
+    );
+  }
+  assert.throws(
+    () => store.transition(fixture.id, 'in_review', { actor: '   ' }),
+    /actor/,
+  );
+  store.close();
+});
+
+test('push is blocked until a passing check is recorded', () => {
   const store = createStore(':memory:');
   store.createPost(fixture, { actor: 'test' });
   store.transition(fixture.id, 'in_review', { actor: 'owner' });
 
   assert.throws(
-    () => store.transition(fixture.id, 'approved', { actor: 'owner' }),
+    () => store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' }),
     /compliance check/,
   );
 
   store.recordChecks(fixture.id, checkPost(fixture), { actor: 'compliance' });
-  const approved = store.transition(fixture.id, 'approved', { actor: 'owner' });
-  assert.strictEqual(approved.status, 'approved');
-  assert.strictEqual(approved.approved_by, 'owner');
+  const pushed = store.recordPush(
+    fixture.id,
+    { postizPostId: 'post-1' },
+    { actor: 'owner' },
+  );
+  assert.strictEqual(pushed.status, 'in_review');
+  assert.strictEqual(pushed.postiz_post_id, 'post-1');
   store.close();
 });
 
-test('a failing check still blocks approval', () => {
+test('a failing check blocks the push, and a pushed post cannot be pushed twice', () => {
   const store = createStore(':memory:');
   store.createPost(fixture, { actor: 'test' });
   store.transition(fixture.id, 'in_review', { actor: 'owner' });
   store.recordChecks(fixture.id, checkPost(tampered((post) => {
     post.media[0].alt_text = '';
   })), { actor: 'compliance' });
+
   assert.throws(
-    () => store.transition(fixture.id, 'approved', { actor: 'owner' }),
+    () => store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' }),
     /compliance check/,
   );
-  store.close();
-});
 
-test('illegal status jump and missing actor are rejected', () => {
-  const store = createStore(':memory:');
-  store.createPost(fixture, { actor: 'test' });
-  assert.throws(
-    () => store.transition(fixture.id, 'published', { actor: 'owner' }),
-    /cannot move/,
-  );
-  assert.throws(() => store.transition(fixture.id, 'in_review', { actor: '   ' }), /actor/);
-  store.close();
-});
-
-test('scheduling requires a valid date and can be undone', () => {
-  const store = createStore(':memory:');
-  store.createPost(fixture, { actor: 'test' });
-  store.transition(fixture.id, 'in_review', { actor: 'owner' });
   store.recordChecks(fixture.id, checkPost(fixture), { actor: 'compliance' });
-  store.transition(fixture.id, 'approved', { actor: 'owner' });
-
+  store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' });
   assert.throws(
-    () => store.transition(fixture.id, 'scheduled', { actor: 'owner' }),
-    /valid --at/,
+    () => store.recordPush(fixture.id, { postizPostId: 'post-2' }, { actor: 'owner' }),
+    /already pushed/,
   );
-
-  const scheduled = store.transition(fixture.id, 'scheduled', {
-    actor: 'owner',
-    scheduledAt: '2026-12-10T09:00',
-  });
-  assert.strictEqual(scheduled.status, 'scheduled');
-  assert.ok(!Number.isNaN(Date.parse(scheduled.scheduled_at)));
-
-  const back = store.transition(fixture.id, 'approved', {
-    actor: 'owner',
-    scheduledAt: null,
-  });
-  assert.strictEqual(back.scheduled_at, null);
   store.close();
 });
 
-test('editing clears the check result and requires re-check before approval', () => {
+test('editing clears the check result and requires a re-check before the push', () => {
   const store = createStore(':memory:');
   store.createPost(fixture, { actor: 'test' });
   store.recordChecks(fixture.id, checkPost(fixture), { actor: 'compliance' });
@@ -312,21 +321,22 @@ test('editing clears the check result and requires re-check before approval', ()
   );
   assert.strictEqual(store.getChecks(fixture.id), null);
   assert.throws(
-    () => store.transition(fixture.id, 'approved', { actor: 'owner' }),
+    () => store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' }),
     /compliance check/,
   );
   store.close();
 });
 
-test('editing after approval is refused', () => {
+test('editing after the Postiz handoff is refused', () => {
   const store = createStore(':memory:');
   store.createPost(fixture, { actor: 'test' });
   store.transition(fixture.id, 'in_review', { actor: 'owner' });
   store.recordChecks(fixture.id, checkPost(fixture), { actor: 'compliance' });
-  store.transition(fixture.id, 'approved', { actor: 'owner' });
+  store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' });
+
   assert.throws(
     () => store.updatePost(fixture.id, { body: 'changed' }, { actor: 'owner' }),
-    /send it back/,
+    /edit it in Postiz/,
   );
   store.close();
 });
@@ -335,7 +345,7 @@ test('status is not editable through updatePost', () => {
   const store = createStore(':memory:');
   store.createPost(fixture, { actor: 'test' });
   assert.throws(
-    () => store.updatePost(fixture.id, { status: 'approved' }, { actor: 'owner' }),
+    () => store.updatePost(fixture.id, { status: 'in_review' }, { actor: 'owner' }),
     /not editable/,
   );
   store.close();
@@ -346,17 +356,17 @@ test('every change is audited with an actor', () => {
   store.createPost(fixture, { actor: 'tester' });
   store.transition(fixture.id, 'in_review', { actor: 'owner' });
   store.recordChecks(fixture.id, checkPost(fixture), { actor: 'compliance' });
-  store.transition(fixture.id, 'approved', { actor: 'owner' });
+  store.recordPush(fixture.id, { postizPostId: 'post-1' }, { actor: 'owner' });
 
   const rows = store.auditFor(fixture.id);
   assert.strictEqual(rows[0].action, 'created');
   assert.ok(rows.length >= 4, `expected >= 4 audit rows, got ${rows.length}`);
   assert.ok(rows.every((row) => typeof row.actor === 'string' && row.actor.length > 0));
-  assert.strictEqual(rows[rows.length - 1].to_status, 'approved');
+  assert.ok(rows.some((row) => row.action === 'pushed'));
   store.close();
 });
 
-test('a database created before title/description existed is migrated in place', () => {
+test('a database with legacy approval/publish columns is migrated in place', () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const file = path.join(os.tmpdir(), `buteyko-migration-${suffix}.db`);
   const cleanup = () => {
@@ -366,7 +376,57 @@ test('a database created before title/description existed is migrated in place',
   };
   cleanup();
 
-  // The pre-title/description scaffold schema.
+  // The pre-Postiz scaffold schema, with title/description present.
+  const old = new DatabaseSync(file);
+  old.exec(`
+    CREATE TABLE posts (
+      id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE, platform TEXT NOT NULL,
+      account_id TEXT, title TEXT, description TEXT, body TEXT NOT NULL,
+      thread_parts TEXT NOT NULL DEFAULT '[]', media TEXT NOT NULL DEFAULT '[]',
+      hashtags TEXT NOT NULL DEFAULT '[]', cta TEXT, link TEXT,
+      source_refs TEXT NOT NULL DEFAULT '[]', ai_disclosure INTEGER NOT NULL DEFAULT 1,
+      disclosure_text TEXT, scheduled_at TEXT, status TEXT NOT NULL,
+      approved_by TEXT, post_id TEXT, published_url TEXT,
+      metrics TEXT NOT NULL DEFAULT '{}', checks TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE audit_log (
+      seq INTEGER PRIMARY KEY AUTOINCREMENT, post_id TEXT NOT NULL, action TEXT NOT NULL,
+      from_status TEXT, to_status TEXT, actor TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL
+    );
+    INSERT INTO posts (id, idempotency_key, platform, body, status, approved_by, created_at, updated_at)
+      VALUES ('short-legacy', 'youtube:legacy:2026-12-07:v1', 'youtube', 'body', 'approved', 'owner',
+              '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z');
+  `);
+  old.close();
+
+  const store = createStore(file);
+  const columns = new Set(
+    store.db.prepare('PRAGMA table_info(posts)').all().map((row) => row.name),
+  );
+  for (const legacy of ['approved_by', 'post_id', 'published_url', 'metrics']) {
+    assert.ok(!columns.has(legacy), `legacy column ${legacy} should be gone`);
+  }
+  assert.ok(columns.has('postiz_post_id'));
+  assert.strictEqual(store.db.prepare('PRAGMA user_version').get().user_version, 2);
+
+  const migrated = store.getPost('short-legacy');
+  assert.strictEqual(migrated.status, 'in_review');
+  assert.strictEqual(migrated.postiz_post_id, null);
+  store.close();
+  cleanup();
+});
+
+test('a database created before title/description existed is migrated in place', () => {
+  const suffix = `${process.pid}-${Date.now()}`;
+  const file = path.join(os.tmpdir(), `buteyko-migration-old-${suffix}.db`);
+  const cleanup = () => {
+    for (const name of [file, `${file}-wal`, `${file}-shm`]) {
+      if (fs.existsSync(name)) fs.unlinkSync(name);
+    }
+  };
+  cleanup();
+
   const old = new DatabaseSync(file);
   old.exec(`
     CREATE TABLE posts (

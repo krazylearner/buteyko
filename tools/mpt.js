@@ -1,15 +1,15 @@
 // Phase 5 media scaffold: render a Short with MoneyPrinterTurbo (MIT).
 //
 // MPT is an external Python app, not vendored here. This module builds the render
-// command from an approved post object and can run it when MPT is installed.
+// command from a reviewed post object and can run it when MPT is installed.
 //
 // Verified from the upstream repo on 2026-12-12 (README + cli.py):
 //   - `--video-script` supplies a complete script and skips LLM script generation.
 //   - `--video-aspect` accepts 9:16 / 16:9 / 1:1; output is 1080x1920 for 9:16.
 //   - `--video-source` defaults to pexels; `local` uses our own files.
 //   - Voice ids come from docs/voice-list.txt (e.g. en-US-AriaNeural).
-//   - Publishing is a separate toggle inside MPT; we keep it off and publish
-//     through tools/publish.js so the approval gate stays in front of it.
+//   - Publishing is a separate toggle inside MPT; we keep it off and hand the
+//     rendered file to Postiz through tools/postiz.js, so approval stays in front.
 //
 // Re-checked against the cloned repo (v1.3.12, 2026-12-13): every flag used below
 // still exists. `--video-source pexels` still needs PEXELS_API_KEY.
@@ -78,11 +78,12 @@ function buildCommand(post, options = {}) {
   return { cmd: 'mpt', args };
 }
 
-// Environment for a render: MPT must not cross-post on its own.
+// Environment for a render: MPT must not cross-post on its own, and the Postiz
+// credentials must not leak into a render process.
 function renderEnv(env = process.env) {
   const clean = { ...env };
   for (const key of Object.keys(clean)) {
-    if (/UPLOAD_POST|UPLOADPOST/i.test(key)) delete clean[key];
+    if (/UPLOAD_POST|UPLOADPOST|POSTIZ_/i.test(key)) delete clean[key];
   }
   return clean;
 }
@@ -250,12 +251,12 @@ function main(argv) {
 
   probe                          show how MPT will be started (env only)
   plan <post-id>                 print the MPT command; nothing rendered
-  run  <post-id>                 render the approved body to video
+  run  <post-id>                 render the reviewed body to video
        [--aspect 9:16|16:9|1:1] [--voice NAME] [--language en-US]
        [--source pexels|local] [--materials path1,path2]
 
 Environment: MPT_PYTHON + MPT_DIR (Windows), or MPT_BIN, or \`mpt\` on PATH.
-Renders are never published here; tools/publish.js keeps the approval gate.`);
+Renders are never published here; tools/postiz.js hands the file to Postiz.`);
   process.exitCode = command ? 1 : 0;
   return 'help';
 }

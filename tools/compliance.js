@@ -429,8 +429,8 @@ function checkPost(post, opts = {}) {
     addError('invalid_status', `post.status must be one of ${STATUSES.join(', ')}.`);
   }
 
-  if (post.metrics === null || typeof post.metrics !== 'object' || Array.isArray(post.metrics)) {
-    addError('invalid_metrics', 'post.metrics must be an object.');
+  if (post.postiz_post_id !== null && post.postiz_post_id !== undefined && typeof post.postiz_post_id !== 'string') {
+    addError('invalid_postiz_post_id', 'post.postiz_post_id must be a string or null.');
   }
 
   // --- text rules across every human-visible field ---
@@ -461,14 +461,8 @@ function checkPost(post, opts = {}) {
     if (post.status !== 'draft') {
       addError('not_a_draft', `ingest only accepts status "draft"; got "${post.status}".`);
     }
-    if (post.approved_by !== null && post.approved_by !== undefined) {
-      addError('already_approved', 'ingest only accepts an unapproved draft (approved_by must be null).');
-    }
-    if (post.post_id !== null && post.post_id !== undefined) {
-      addError('already_posted', 'ingest only accepts a draft with post_id null.');
-    }
-    if (post.published_url !== null && post.published_url !== undefined) {
-      addError('already_published', 'ingest only accepts a draft with published_url null.');
+    if (post.postiz_post_id !== null && post.postiz_post_id !== undefined) {
+      addError('already_pushed', 'ingest only accepts a draft that has not been handed to Postiz.');
     }
   }
 
@@ -476,7 +470,7 @@ function checkPost(post, opts = {}) {
   info.status = post.status;
   info.thread_parts = Array.isArray(post.thread_parts) ? post.thread_parts.length : null;
 
-  notes.push('Factual/medical correctness and tone are NOT checked here; a human still approves.');
+  notes.push('Factual/medical correctness and tone are NOT checked here; a human approves in Postiz.');
   if (platformConfig) {
     notes.push(`Platform limits verified ${platformConfig.verified_at}; re-verify before publishing.`);
     if (platformConfig.hashtag_policy) {
@@ -487,7 +481,7 @@ function checkPost(post, opts = {}) {
   } else {
     notes.push('No verified platform-limit file; limits were not checked.');
   }
-  notes.push('Media file size/codec/resolution cannot be checked until a real file exists (Phase 5 preflight).');
+  notes.push('Media file size/codec/resolution cannot be checked until a real file exists (Postiz upload preflight).');
   notes.push('Acceptance of the disclaimer text does not make a claim accurate.');
 
   return result();

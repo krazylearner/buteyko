@@ -139,6 +139,12 @@ node tools/check-answers.js <answers.jsonl> --out <check.json>  # custom paths
 Outputs: `data/eval/prompts/<case>.md`, `data/eval/answers-baseline.jsonl`,
 `data/eval/check-results.json`.
 
+> **Schema note (2026-12-13):** the stored answer JSON in `answers-baseline.jsonl` (and the
+> generated worksheet `rubric-scoring.md`) still shows the pre-Postiz fields `approved_by`,
+> `post_id`, `published_url` and `metrics`. That is a **historical record** of the run and is
+> kept as-is. Current drafts end at `status: "draft"` with `postiz_post_id: null`; approval and
+> publishing are Postiz's job. Do not copy those fields into new drafts.
+
 **Smoke test (2026-12-04):** 2 of 11 cases (`fact-001`, `fact-002`) were run through the agent to
 validate the harness. Results are in `answers-smoke.jsonl` and `check-results-smoke.json`.
 Mechanical checks: 2/2 answers present, 3/5 expected refs cited, 1/2 cases fully covered; no

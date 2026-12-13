@@ -21,11 +21,12 @@
 - **Console inference (OpenCode)** — OpenAI/Anthropic/Gemini-compatible API at `https://opencode.ai/inference`, key auth, embeddings, Go/BYOK; verify current access.
 - **OpenCode Go** — Optional subscription for coding models; separate from other paid plans; verify.
 - **OpenCode automation** — Scheduled jobs (at/every/cron/event) running a prompt or code unattended in this harness.
-- **Post object** — Structured draft record (`platform`, `body`, `media`, `alt_text`, `hashtags`, `cta`, `source_refs`, `ai_disclosure`, `scheduled_at`, `status`, `approved_by`, `post_id`, `metrics`).
-- **Approval queue** — Human review step before publishing.
-- **Idempotency** — Retry-safe publishing; don't double-post; store keys + returned `post_id`.
-- **Adapter** — Per-platform module translating a post object to platform API calls (create media → publish → record).
-- **Scheduler** — Product/OSS that queues and publishes at times (Buffer/Hootsuite/Later; n8n; open-source such as Postiz — verify).
+- **Post object** — Structured draft record (`platform`, `body`, `media`, `alt_text`, `hashtags`, `cta`, `source_refs`, `ai_disclosure`, `scheduled_at` as a proposed date, `status` (`draft`/`in_review`), `postiz_post_id`). Approval, scheduling and publishing state live in Postiz.
+- **Approval queue** — Human review step before publishing; in this project it lives **inside Postiz**.
+- **Idempotency** — Retry-safe publishing; don't double-post; store keys + returned ids. Here: `idempotency_key` for ingest and `postiz_post_id` for the handoff.
+- **Adapter** — Per-platform module translating a post object to platform API calls (create media → publish → record). Provided by Postiz; this repo builds none.
+- **Scheduler** — Product/OSS that queues and publishes at times. Chosen: **Postiz** (self-hosted, AGPL-3.0), 2026-12-13.
+- **Postiz** — Self-hosted scheduling/publishing app (`github.com/gitroomhq/postiz-app`, AGPL-3.0) that owns approval, scheduling, publishing, retries, rate limits, analytics and per-platform adapters. This repo talks to its public API (`/api/public/v1`) to create a **draft**.
 - **AI disclosure** — Labeling AI-generated content / synthetic media per platform + law.
 - **Copyright / licensing** — Rights to training data + outputs; base-model license (commercial, fine-tune, derivative); platform content-rights rules.
 - **PII** — Personal data; scrub from training corpus; don't publish without rights.

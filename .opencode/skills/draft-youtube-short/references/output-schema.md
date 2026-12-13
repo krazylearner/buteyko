@@ -37,16 +37,15 @@ Use this shape for every draft. It follows the project post-object schema in
   "disclosure_text": "Made with AI assistance and reviewed by a human. For education only — not medical advice.",
   "scheduled_at": null,
   "status": "draft",
-  "approved_by": null,
-  "post_id": null,
-  "published_url": null,
-  "metrics": {}
+  "postiz_post_id": null
 }
 ```
 
 ## Rules
 
-- `status` starts as `"draft"`; only a human sets `approved_by`.
+- `status` starts as `"draft"`. The local pipeline moves it to `"in_review"`; approval,
+  scheduling and publishing happen in Postiz, not here.
+- `postiz_post_id` stays `null` until a human hands the reviewed draft to Postiz.
 - `source_refs` must use exact refs and chunk IDs from the retrieved context.
 - Put the visible disclaimer **"For education only — not medical advice."** in `body` and in
   `description` (and in `disclosure_text`).

@@ -11,9 +11,10 @@
     "check:answers": "node tools/check-answers.js",
     "pipeline": "node tools/pipeline.js",
     "mpt": "node tools/mpt.js",
-    "publish": "node tools/publish.js",
+    "postiz": "node tools/postiz.js",
     "test:pipeline": "node tools/test-pipeline.js",
-    "test:publish": "node tools/test-publish.js"
+    "test:postiz": "node tools/test-postiz.js",
+    "test:mpt": "node tools/test-mpt.js"
   },
   "engines": {
     "node": ">=22.13.0"

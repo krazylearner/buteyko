@@ -47,7 +47,7 @@ Quality + safety come from structure: consistent templates, source citations, co
 6. Automated + human checks: no fabrication; sources; claims safe; **AI disclosure**; no spam; no banned topics; character limits; **schema validity**; no PII/secrets. Flag, don't silently fix facts.
 
 ### F. Approval queue
-7. **Human approval before publishing.** Show draft + sources + disclosure + target + time. `status`: `draft → in_review → approved → scheduled → published / failed`. `approved_by`. Editable. Nothing publishes without approval (Phase 5 respects `status=approved`).
+7. **Human review before publishing.** Show draft + sources + disclosure + target. The local status is `draft → in_review`; approval, scheduling and publishing happen in **Postiz**. The local store never approves or schedules. Editable until the Postiz handoff.
 
 ### G. Store
 8. Persist **post object** in DB; audit log; dedupe; idempotency key. 
@@ -74,11 +74,8 @@ Quality + safety come from structure: consistent templates, source citations, co
   "ai_disclosure": true,
   "disclosure_text": "...",
   "scheduled_at": "ISO-8601",
-  "status": "draft|in_review|approved|scheduled|published|failed",
-  "approved_by": "...",
-  "post_id": null,
-  "published_url": null,
-  "metrics": {}
+  "status": "draft|in_review",
+  "postiz_post_id": null
 }
 ```
 
@@ -91,19 +88,19 @@ Quality + safety come from structure: consistent templates, source citations, co
 | Target | File | State |
 |---|---|---|
 | Post-object store | `tools/store.js` | SQLite (`node:sqlite`, no deps); `posts` + `audit_log`; unique `idempotency_key` |
-| Status machine | `tools/store.js` | `draft → in_review → approved → scheduled → published/failed`; illegal jumps refused |
-| Approval gate | `tools/store.js` | `approved` requires a passing check **and** non-empty `source_refs`; edits clear the check |
+| Status machine | `tools/store.js` | `draft ↔ in_review`; illegal jumps refused; approval/scheduling are Postiz's |
+| Handoff guard | `tools/store.js` | `recordPush` requires `in_review`, a passing check, `source_refs`, and no earlier `postiz_post_id`; edits clear the check |
 | Compliance check | `tools/compliance.js` | Schema, disclosure, alt text, forbidden phrases, secrets; **citations verified against `chunks.jsonl`** |
 | Platform limits | `data/platforms/youtube.json` + `tools/compliance.js` | **Verified 2026-12-07:** title ≤ 100 chars, description ≤ 5,000, no `<`/`>`, hashtags ≤ 60, video ≤ 180 s and square/vertical. Hashtag policy = platform max only (owner, 2026-12-07) |
 | Brief | `tools/pipeline.js brief` | Writes `data/briefs/YYYY-MM-DD-slug.md` + BM25 preview + next command |
 | Ingest | `tools/pipeline.js ingest` | Validates one agent JSON draft, stores it as `draft`, records the check |
-| Review queue | `tools/pipeline.js list/show/submit/approve/send-back` | CLI only; every change needs `--by` and is audited |
-| Scheduling record | `tools/pipeline.js schedule/unschedule` | Stores `scheduled_at`; **no worker fires it** |
-| Tests | `tools/test-pipeline.js` | 31 in-memory checks; never touches `posts.db` |
+| Review queue | `tools/pipeline.js list/show/submit/send-back` | CLI only; every change needs `--by` and is audited |
+| Postiz handoff | `tools/postiz.js` | Uploads the MP4 and creates a Postiz **draft**; dry run + kill switch; `postiz_post_id` recorded |
+| Tests | `tools/test-pipeline.js`, `tools/test-postiz.js`, `tools/test-mpt.js` | 33 + 23 + 8 in-memory checks; never touch `posts.db` or the network |
 | Platform templates | — | Still YouTube Shorts only |
 | Media generation | — | **Decided 2026-12-07: paid AI media.** Blocked on a Console credential; nothing generated yet. See below |
 | Hero draft | `data/briefs/2026-12-07-air-hunger-short.draft.json` | Ingested as `short-20261207-air-hunger`; passes checks with one expected warning (`duration_unknown`) |
-| Publishing | — | **Not implemented**; Phase 5 reads `status='approved'` |
+| Publishing | `tools/postiz.js` | Creates a Postiz draft only; **Postiz** approves, schedules and publishes |
 
 Honest limits: compliance is structural, not a quality or medical score; media **file** limits
 (size, codec, resolution) cannot be checked until a real video exists; the store is local SQLite
@@ -149,11 +146,12 @@ David and Zira. **Nothing from that prototype was committed to the repo**, and n
   → **Mostly met:** `brief` + the `content-writer` agent produce drafts, and the checker enforces
   sources, disclosure, schema, title/description/hashtag limits and Short duration/aspect from the
   dated config. Media file size/codec/resolution remain Phase 5 preflight.
-- Nothing publishes without `approved`. → **Holds in the store** (approval needs a passing check;
-  no publishing code exists). Enforcement at the distribution layer is Phase 5.
+- Nothing publishes without approval. → **Split:** the local store stops at `in_review` and
+  cannot approve, schedule or publish; `tools/postiz.js` only creates a Postiz draft.
+  Approval and scheduling happen in Postiz.
 - Schema validated; honest; no fabrication in spot checks; media has alt text; no secrets.
   → **Structure/citations:** yes (unknown chunk IDs and mismatched refs are rejected).
-  **Factuality/tone:** not checked; human review still required.
+  **Factuality/tone:** not checked; human review still required (in Postiz).
 
 ## OpenCode notes
 

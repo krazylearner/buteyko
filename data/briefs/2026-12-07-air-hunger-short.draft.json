@@ -31,8 +31,5 @@
   "disclosure_text": "Made with AI assistance and reviewed by a human. For education only — not medical advice.",
   "scheduled_at": null,
   "status": "draft",
-  "approved_by": null,
-  "post_id": null,
-  "published_url": null,
-  "metrics": {}
+  "postiz_post_id": null
 }
