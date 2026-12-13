@@ -91,6 +91,8 @@ See [`phase-0-define.md`](phase-0-define.md). **Owner decisions answered 2026-12
 
 `docs/` holds the plan; the repo now also contains a **Phase 1 + Phase 2 scaffold**:
 
+End-to-end **content lifecycle diagram** (stages, modules, statuses): [`../README.md#content-lifecycle`](../README.md#content-lifecycle).
+
 | Area | File | State |
 |---|---|---|
 | Sources + chunks | `data/raw/`, `data/clean/`, `data/rag/chunks.jsonl` | 5 owner-owned PDFs → 23 citable chunks; **lexical** only |
